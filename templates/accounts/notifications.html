@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications | LUMINARY{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="flex flex-col md:flex-row gap-8">
+        <!-- Sidebar / Overview Info Card -->
+        <div class="md:w-1/4">
+            <div class="glass-panel rounded-3xl p-8 border border-white/5 flex flex-col items-center text-center">
+                <div class="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-6">
+                    <span class="material-symbols-outlined text-4xl">notifications_active</span>
+                </div>
+                
+                <h2 class="text-2xl font-bold font-headline text-white mb-2">Notifications</h2>
+                <p class="text-on-surface-variant text-xs leading-relaxed mb-6">Stay updated with course enrollments, evaluations, and certification statuses.</p>
+
+                <div class="w-full space-y-4 pt-6 border-t border-white/5">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-on-surface-variant">Unread Messages</span>
+                        <span id="sidebar-unread-count" class="text-primary font-bold bg-primary/10 px-2 py-0.5 rounded-full">
+                            {{ user.unread_notifications_count }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-on-surface-variant">Total Messages</span>
+                        <span class="text-white font-medium">{{ notifications.paginator.count }}</span>
+                    </div>
+                </div>
+
+                {% if user.unread_notifications_count > 0 %}
+                <div class="w-full mt-8 pt-6 border-t border-white/5">
+                    <a href="{% url 'accounts:mark_all_notifications_read' %}" class="w-full py-3 rounded-xl border border-primary/30 text-primary hover:bg-primary/10 transition-all font-label text-[10px] font-bold tracking-[0.2em] uppercase flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-sm">drafts</span>
+                        Mark All as Read
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Main Notifications Area -->
+        <div class="md:w-3/4">
+            <div class="glass-panel rounded-3xl p-8 border border-white/5 min-h-[500px] flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-8">
+                        <div>
+                            <h3 class="text-2xl font-bold font-headline text-white mb-2">Inbox</h3>
+                            <p class="text-on-surface-variant text-sm">Your recent notifications and alerts.</p>
+                        </div>
+                    </div>
+
+                    {% if notifications %}
+                        <div class="space-y-4" id="notifications-container">
+                            {% for notification in notifications %}
+                                <div id="notification-row-{{ notification.pk }}" class="relative p-6 rounded-2xl border transition-all duration-300 {% if not notification.is_read %}bg-primary/5 border-primary/20 pl-8{% else %}bg-white/2 border-white/5 opacity-70{% endif %}">
+                                    <!-- Unread Indicator Strip -->
+                                    {% if not notification.is_read %}
+                                        <div class="absolute left-0 top-0 bottom-0 w-1.5 rounded-l-2xl signature-gradient"></div>
+                                    {% endif %}
+                                    
+                                    <div class="flex justify-between items-start gap-4">
+                                        <div class="flex gap-4">
+                                            <div class="w-10 h-10 rounded-xl flex items-center justify-center mt-1 {% if not notification.is_read %}bg-primary/20 text-primary{% else %}bg-white/5 text-on-surface-variant{% endif %}">
+                                                {% if "enroll" in notification.message|lower %}
+                                                    <span class="material-symbols-outlined text-lg">school</span>
+                                                {% elif "grade" in notification.message|lower or "submission" in notification.message|lower %}
+                                                    <span class="material-symbols-outlined text-lg">assignment</span>
+                                                {% elif "cert" in notification.message|lower %}
+                                                    <span class="material-symbols-outlined text-lg">card_membership</span>
+                                                {% elif "complaint" in notification.message|lower or "support" in notification.message|lower %}
+                                                    <span class="material-symbols-outlined text-lg">support_agent</span>
+                                                {% else %}
+                                                    <span class="material-symbols-outlined text-lg">mail</span>
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <p class="text-white text-sm leading-relaxed pr-8 font-medium">
+                                                    {{ notification.message }}
+                                                </p>
+                                                <span class="text-[10px] text-on-surface-variant/60 block mt-2">
+                                                    {{ notification.created_at|timesince }} ago
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {% if not notification.is_read %}
+                                            <button onclick="markAsRead({{ notification.pk }})" class="text-xs text-primary hover:text-white transition-colors bg-primary/10 hover:bg-primary px-3 py-1.5 rounded-lg flex items-center gap-1 font-label uppercase font-bold tracking-wider text-[9px] shrink-0">
+                                                <span class="material-symbols-outlined text-xs">done</span>
+                                                Read
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <!-- Empty State -->
+                        <div class="flex flex-col items-center justify-center py-20 text-center">
+                            <span class="material-symbols-outlined text-6xl text-on-surface-variant/20 mb-4">mail_lock</span>
+                            <h4 class="text-lg font-bold text-white mb-1">All caught up!</h4>
+                            <p class="text-sm text-on-surface-variant">No notifications are available at the moment.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Pagination -->
+                {% if notifications.has_other_pages %}
+                    <div class="flex justify-center items-center gap-2 pt-8 mt-8 border-t border-white/5">
+                        {% if notifications.has_previous %}
+                            <a href="?page={{ notifications.previous_page_number }}" class="w-10 h-10 rounded-xl border border-white/10 hover:border-primary/40 hover:bg-primary/10 transition-all flex items-center justify-center text-on-surface-variant hover:text-primary">
+                                <span class="material-symbols-outlined">chevron_left</span>
+                            </a>
+                        {% endif %}
+
+                        {% for num in notifications.paginator.page_range %}
+                            {% if notifications.number == num %}
+                                <span class="w-10 h-10 rounded-xl signature-gradient text-on-primary-container flex items-center justify-center font-bold text-sm">
+                                    {{ num }}
+                                </span>
+                            {% elif num > notifications.number|add:-3 and num < notifications.number|add:3 %}
+                                <a href="?page={{ num }}" class="w-10 h-10 rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/5 transition-all flex items-center justify-center text-on-surface-variant hover:text-white font-medium text-sm">
+                                    {{ num }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if notifications.has_next %}
+                            <a href="?page={{ notifications.next_page_number }}" class="w-10 h-10 rounded-xl border border-white/10 hover:border-primary/40 hover:bg-primary/10 transition-all flex items-center justify-center text-on-surface-variant hover:text-primary">
+                                <span class="material-symbols-outlined">chevron_right</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function markAsRead(notificationId) {
+    const url = `/accounts/notifications/mark-read/${notificationId}/`;
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const row = document.getElementById(`notification-row-${notificationId}`);
+            if (row) {
+                // Update styling of the row to read state
+                row.classList.remove('bg-primary/5', 'border-primary/20', 'pl-8');
+                row.classList.add('bg-white/2', 'border-white/5', 'opacity-70');
+                
+                // Remove the unread indicator strip
+                const strip = row.querySelector('.signature-gradient');
+                if (strip) strip.remove();
+                
+                // Remove the read button
+                const button = row.querySelector('button');
+                if (button) button.remove();
+                
+                // Update icon style
+                const iconContainer = row.querySelector('.bg-primary/20');
+                if (iconContainer) {
+                    iconContainer.classList.remove('bg-primary/20', 'text-primary');
+                    iconContainer.classList.add('bg-white/5', 'text-on-surface-variant');
+                }
+            }
+            
+            // Update sidebar unread badge
+            const badge = document.getElementById('sidebar-unread-count');
+            if (badge) {
+                badge.innerText = data.unread_count;
+                if (parseInt(data.unread_count) === 0) {
+                    badge.classList.add('hidden');
+                }
+            }
+            
+            // Update navbar unread badges if present
+            const navBadges = document.querySelectorAll('.nav-notification-badge');
+            navBadges.forEach(b => {
+                b.innerText = data.unread_count;
+                if (parseInt(data.unread_count) === 0) {
+                    b.classList.add('hidden');
+                }
+            });
+            
+            // Update navbar item list
+            const dropdownItem = document.getElementById(`nav-noti-${notificationId}`);
+            if (dropdownItem) {
+                dropdownItem.classList.remove('bg-primary/5');
+                const dot = dropdownItem.querySelector('.unread-dot');
+                if (dot) dot.remove();
+            }
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+</script>
+{% endblock %}

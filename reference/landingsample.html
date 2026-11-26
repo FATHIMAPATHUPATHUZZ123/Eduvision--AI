@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>LUMINARY | Master the Future of Skills</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary": "#003736",
+                        "on-tertiary-fixed": "#002020",
+                        "tertiary": "#56d9d8",
+                        "primary-fixed-dim": "#ffb4a3",
+                        "inverse-surface": "#e1e2ea",
+                        "on-primary": "#630f00",
+                        "surface-container-highest": "#32353b",
+                        "tertiary-fixed": "#76f6f4",
+                        "primary": "#ffb4a3",
+                        "outline": "#a88a83",
+                        "on-tertiary-fixed-variant": "#00504f",
+                        "secondary-fixed-dim": "#ffb4a3",
+                        "on-error": "#690005",
+                        "surface-container-low": "#191c22",
+                        "primary-container": "#ff6b4a",
+                        "primary-fixed": "#ffdad2",
+                        "secondary-container": "#743324",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#2d3037",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-container": "#003939",
+                        "inverse-primary": "#ae3115",
+                        "secondary": "#ffb4a3",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#272a30",
+                        "on-primary-fixed-variant": "#8c1900",
+                        "on-secondary-fixed": "#3b0902",
+                        "surface-bright": "#363940",
+                        "secondary-fixed": "#ffdad2",
+                        "on-primary-container": "#661000",
+                        "on-surface-variant": "#e1bfb8",
+                        "on-background": "#e1e2ea",
+                        "on-secondary": "#571e11",
+                        "surface-container": "#1d2026",
+                        "on-secondary-fixed-variant": "#743324",
+                        "background": "#101319",
+                        "outline-variant": "#59413c",
+                        "surface-tint": "#ffb4a3",
+                        "surface-variant": "#32353b",
+                        "surface-container-lowest": "#0b0e14",
+                        "tertiary-fixed-dim": "#56d9d8",
+                        "on-primary-fixed": "#3d0600",
+                        "on-secondary-container": "#f89e89",
+                        "surface-dim": "#101319",
+                        "on-surface": "#e1e2ea",
+                        "surface": "#101319",
+                        "tertiary-container": "#00acab"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .glass-panel {
+            background: rgba(16, 19, 25, 0.8);
+            backdrop-filter: blur(20px);
+        }
+
+        .signature-gradient {
+            background: linear-gradient(135deg, #ffb4a3 0%, #ff6b4a 100%);
+        }
+
+        .ghost-border {
+            border: 1px solid rgba(89, 65, 60, 0.15);
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-surface font-body selection:bg-primary-container/30">
+    <!-- TopNavBar -->
+    <nav class="fixed top-0 w-full z-50 bg-[#101319]/80 backdrop-blur-xl">
+        <div class="flex justify-between items-center px-8 py-4 max-w-[1440px] mx-auto">
+            <div class="text-2xl font-bold tracking-tighter text-[#e1e2ea] font-headline">LUMINARY</div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a class="text-[#ff6b4a] font-semibold border-b-2 border-[#ff6b4a] pb-1 font-body" href="#">Browse</a>
+                <a class="text-[#e1e2ea] hover:text-[#ffb4a3] transition-colors font-body" href="#">Pathways</a>
+                <a class="text-[#e1e2ea] hover:text-[#ffb4a3] transition-colors font-body" href="#">Certifications</a>
+                <a class="text-[#e1e2ea] hover:text-[#ffb4a3] transition-colors font-body" href="#">Live Sessions</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button
+                    class="text-[#e1e2ea] hover:text-[#ffb4a3] transition-colors font-label text-sm font-semibold tracking-wide">Log
+                    In</button>
+                <button
+                    class="signature-gradient text-on-primary-container px-6 py-2.5 rounded-lg font-label text-sm font-bold tracking-wider hover:scale-95 transition-all duration-200">JOIN
+                    NOW</button>
+            </div>
+        </div>
+    </nav>
+    <main class="pt-24">
+        <!-- Hero Section -->
+        <section class="relative min-h-[870px] flex items-center px-8 overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img class="w-full h-full object-cover opacity-40"
+                    data-alt="abstract digital waves and geometric nodes in deep blue and glowing orange tones creating a sense of neural network intelligence"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8Sr6L_3cqLYNGQYTFthuBKibTxPQXEQxBVmEVIAWgmGeFtKPjhf8TI9dXBmZ8K5ftm8iDejn3-uMuQgwPnUWnLPAONB1sdrYS0m7NQG4VBJNRCciOJ_J34L9aMX8b-lf_v168JSgVoVuj3smblmSkvAdi5VOt9X8jnX_U4MdAXQJTDYov2PZkVqXAFy65PKy7Rl5lfBd4-Ozu7Ie3nEz91nZIYicM_I5kJVcezqeLrQgL0x31vzkSWPb-kUQF9XuUVogKU74wrVTx" />
+                <div class="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent"></div>
+            </div>
+            <div class="relative z-10 max-w-[1440px] mx-auto w-full grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-surface-container-high ghost-border">
+                        <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse mr-2"></span>
+                        <span class="text-xs font-label tracking-widest text-on-surface-variant uppercase">New:
+                            Generative AI Mastery</span>
+                    </div>
+                    <h1
+                        class="font-headline text-6xl md:text-8xl font-extrabold tracking-tighter leading-[0.95] text-on-surface">
+                        Master the <br /><span class="text-primary">Future of Skills</span>
+                    </h1>
+                    <p class="text-xl md:text-2xl text-on-surface-variant max-w-lg leading-relaxed font-body">
+                        Expert-led courses in AI, Design, and Development. Curated for those who build the tomorrow.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button
+                            class="signature-gradient text-on-primary-container px-8 py-4 rounded-lg font-label font-bold tracking-wider hover:scale-95 transition-all">EXPLORE
+                            COURSES</button>
+                        <button
+                            class="px-8 py-4 rounded-lg font-label font-bold tracking-wider ghost-border hover:bg-surface-container-high transition-all flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">play_circle</span> WATCH DEMO
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Social Proof -->
+        <section class="py-12 bg-surface-container-lowest">
+            <div class="max-w-[1440px] mx-auto px-8">
+                <p class="text-center font-label text-sm tracking-[0.2em] text-on-surface-variant/60 uppercase mb-8">
+                    Trusted by 10k+ learners from world-class teams</p>
+                <div
+                    class="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-30 grayscale contrast-125">
+                    <span class="font-headline text-2xl font-bold tracking-tighter">NEXUS</span>
+                    <span class="font-headline text-2xl font-bold tracking-tighter">QUANTUM</span>
+                    <span class="font-headline text-2xl font-bold tracking-tighter">APEX.IO</span>
+                    <span class="font-headline text-2xl font-bold tracking-tighter">VELOCITY</span>
+                    <span class="font-headline text-2xl font-bold tracking-tighter">ORBITAL</span>
+                </div>
+            </div>
+        </section>
+        <!-- Course Categories (Bento Style) -->
+        <section class="py-24 px-8 max-w-[1440px] mx-auto">
+            <div class="flex justify-between items-end mb-16">
+                <div>
+                    <h2 class="font-headline text-4xl font-bold tracking-tight text-on-surface">Browse by Focus</h2>
+                    <p class="text-on-surface-variant mt-2">Structured paths for every stage of your career.</p>
+                </div>
+                <div class="hidden md:block h-[1px] flex-grow mx-12 bg-outline-variant/10"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div
+                    class="md:col-span-2 md:row-span-2 p-8 rounded-xl bg-surface-container-low ghost-border flex flex-col justify-between group hover:bg-surface-container-high transition-colors">
+                    <div>
+                        <span class="material-symbols-outlined text-4xl text-primary mb-6" data-icon="hub">hub</span>
+                        <h3 class="font-headline text-3xl font-bold text-on-surface mb-4">Data Science &amp; AI</h3>
+                        <p class="text-on-surface-variant">Master machine learning, neural networks, and data
+                            visualization with industry pioneers.</p>
+                    </div>
+                    <span
+                        class="text-primary font-bold tracking-widest text-xs mt-8 group-hover:translate-x-2 transition-transform inline-block uppercase">View
+                        48 Courses →</span>
+                </div>
+                <div
+                    class="p-8 rounded-xl bg-surface-container-low ghost-border hover:bg-surface-container-high transition-colors">
+                    <span class="material-symbols-outlined text-3xl text-tertiary mb-4"
+                        data-icon="palette">palette</span>
+                    <h3 class="font-headline text-xl font-bold text-on-surface mb-2">Design</h3>
+                    <p class="text-sm text-on-surface-variant">UI/UX, motion, and visual storytelling.</p>
+                </div>
+                <div
+                    class="p-8 rounded-xl bg-surface-container-low ghost-border hover:bg-surface-container-high transition-colors">
+                    <span class="material-symbols-outlined text-3xl text-primary mb-4"
+                        data-icon="trending_up">trending_up</span>
+                    <h3 class="font-headline text-xl font-bold text-on-surface mb-2">Marketing</h3>
+                    <p class="text-sm text-on-surface-variant">Growth hacking and digital strategy.</p>
+                </div>
+                <div
+                    class="p-8 rounded-xl bg-surface-container-low ghost-border hover:bg-surface-container-high transition-colors">
+                    <span class="material-symbols-outlined text-3xl text-tertiary mb-4"
+                        data-icon="payments">payments</span>
+                    <h3 class="font-headline text-xl font-bold text-on-surface mb-2">Business</h3>
+                    <p class="text-sm text-on-surface-variant">Management and entrepreneurship.</p>
+                </div>
+                <div
+                    class="p-8 rounded-xl bg-surface-container-low ghost-border hover:bg-surface-container-high transition-colors">
+                    <span class="material-symbols-outlined text-3xl text-primary mb-4"
+                        data-icon="psychology">psychology</span>
+                    <h3 class="font-headline text-xl font-bold text-on-surface mb-2">Personal Dev</h3>
+                    <p class="text-sm text-on-surface-variant">Leadership and soft skills.</p>
+                </div>
+            </div>
+        </section>
+        <!-- Featured Courses -->
+        <section class="py-24 bg-surface-container-low/30">
+            <div class="max-w-[1440px] mx-auto px-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-6">
+                    <h2 class="font-headline text-4xl font-bold tracking-tight">Featured Pathways</h2>
+                    <div class="flex gap-4">
+                        <button
+                            class="w-12 h-12 rounded-full ghost-border flex items-center justify-center hover:bg-primary/10 transition-colors">
+                            <span class="material-symbols-outlined">chevron_left</span>
+                        </button>
+                        <button
+                            class="w-12 h-12 rounded-full ghost-border flex items-center justify-center hover:bg-primary/10 transition-colors">
+                            <span class="material-symbols-outlined">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Course Card 1 -->
+                    <div class="bg-surface-container-lowest rounded-xl overflow-hidden ghost-border group">
+                        <div class="h-48 overflow-hidden relative">
+                            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                data-alt="advanced cybersecurity interface with glowing green code and biometric scanning graphics on dark screen"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBh7hCF39PouDjgc-0X001JJnRV491Cq-PKx-LnT4-qz0-9F0O_aj8ZS2-VGognM8SjFSqSJ6DYAcBJrNGN76hEhcij5vtyJK5G819CvV7Fm_XoflSofnL4KiXFbZCY0iTLEFkgmQc5uNaDnEDSOeViFHcdeI4PYcoRRCK2DIyyNluCsZVS3ypmulvEJwlc31_DjDX1_PIoltAYImgYcBn0BhYBZwJH3HEhCQw1RhR6ffUz9Y5wnSAmYrrXTlvb7osGtIjQLOcGqv0o" />
+                            <div
+                                class="absolute top-4 left-4 signature-gradient px-3 py-1 rounded text-[10px] font-bold tracking-widest text-on-primary-container">
+                                BESTSELLER</div>
+                        </div>
+                        <div class="p-6">
+                            <p class="text-xs font-label tracking-widest text-tertiary uppercase mb-2">Development</p>
+                            <h4
+                                class="font-headline text-xl font-bold mb-4 leading-tight group-hover:text-primary transition-colors">
+                                The Complete Python for AI &amp; Data Science</h4>
+                            <div class="flex items-center gap-3 mb-6">
+                                <img class="w-8 h-8 rounded-full object-cover grayscale"
+                                    data-alt="professional portrait of a senior software architect with short hair and glasses wearing a black shirt"
+                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPCOZGkRQl_K9uOyFcqw-EZuhV4FCsBqNcJPpzINkCDMNhszi7lVEKwd8m29EFoFuD2ByVeLVFIFqDjlaCytTFTDjSXlQK58oEW7PwZMoLYnBwpabAQwcw2-X3JgfjL068SkWQqFDvGWOLMdcoEST4SVv5QhyR6Q3m2cgsd-h5ewnwclXbQ_TVLFnh6wjGO737tZhrRtRWPlzyvkwL2psGWjPv32SB-G7K6CklUHo74ivO5S6W_pfe6JQ6UwjLpTC6JmvBkXz6pCtp" />
+                                <span class="text-sm text-on-surface-variant">Dr. Aris Thorne</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-6 border-t border-outline-variant/10">
+                                <div class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-primary text-sm"
+                                        style="font-variation-settings: 'FILL' 1;">star</span>
+                                    <span class="text-sm font-bold">4.9</span>
+                                    <span class="text-xs text-on-surface-variant">(2.4k)</span>
+                                </div>
+                                <span class="text-primary-container font-bold text-lg">$89.99</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Course Card 2 -->
+                    <div class="bg-surface-container-lowest rounded-xl overflow-hidden ghost-border group">
+                        <div class="h-48 overflow-hidden relative">
+                            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                data-alt="minimalist design studio workspace with high-end computer monitor displaying sleek user interface wireframes"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDO1vaYF1qpzcLTvCzPHbK620hsm7V38xGwdM_i3dW4sv6Nt5rknYL_LZjzbPOFdziSEIQUQCYdXT16Xxzr1qCSVxxntce0-UYXmcqJ_aodkoq39Fv2E6f_vp8Cf_JZtUdu049FaK1ZN-GePygYK44KSp7fllDIqcmVV4pm52YoCWAp_GYP6lFK-_A-pIdNFnbfAwM3jXGGB0Vmpyt22ILgnGzXP-bncNA3qJ9CzariGaK-6P068RAF_eQ4xpnk8qLLPlJ42npUvDa1" />
+                        </div>
+                        <div class="p-6">
+                            <p class="text-xs font-label tracking-widest text-tertiary uppercase mb-2">Design</p>
+                            <h4
+                                class="font-headline text-xl font-bold mb-4 leading-tight group-hover:text-primary transition-colors">
+                                Advanced UI Systems &amp; Figma Mastery</h4>
+                            <div class="flex items-center gap-3 mb-6">
+                                <img class="w-8 h-8 rounded-full object-cover grayscale"
+                                    data-alt="portrait of a female designer with a friendly smile and curly brown hair in a bright modern office"
+                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcohp_NvFDEekI1ZQVmJzMBzotO_VEhoaOSKwk0V7MEEs61pzx1z5IvOWPMhyDhPKXRz6XndDhlldpxww6OJTvjW793QVRf-F19eIwux8oujKhaY97Ja7RkbCymecoRIPdRDAIf-BrPnL5_Alup9t4cUxPp7z5Bp2PwvouiVr4FG1RuX3RgofwpkgDg80kiq-f7cOkgLSzQtLPdG10rH94KTfAt1fg9ubLXvBtD9xjJwrFpcrbizht30zYeI64luLXaeBhl4TBo3BS" />
+                                <span class="text-sm text-on-surface-variant">Sarah Jenkins</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-6 border-t border-outline-variant/10">
+                                <div class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-primary text-sm"
+                                        style="font-variation-settings: 'FILL' 1;">star</span>
+                                    <span class="text-sm font-bold">4.8</span>
+                                    <span class="text-xs text-on-surface-variant">(1.8k)</span>
+                                </div>
+                                <span class="text-primary-container font-bold text-lg">$124.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Course Card 3 -->
+                    <div class="bg-surface-container-lowest rounded-xl overflow-hidden ghost-border group">
+                        <div class="h-48 overflow-hidden relative">
+                            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                data-alt="modern office meeting room with complex data charts and graphs projected onto a large wall-mounted display"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFZVfquS0wvkFnCbfX2RWZmNfzzVAjG4Koyj8DUq-HJShVi5LMunWsWRjfxmjTp8mWMb_Vb8fEW_esH4dvGICF1VENZ7azDDBrMBDF16EZC5CNivhQ2B7HtBGKyvYnoW2BC6ZNXvjQecp1dbccOwvFUFx7eRGyFn4WawXEATZ4shX-SOMz5WZWh0yZS3BXiA_0PnXNYeV9zO2uoKVh9cpicUwOnFyXx33kxlwiln_ZTfQz5zr83T-K65gYDFeiytDmS-IPl19fMtnt" />
+                            <div
+                                class="absolute top-4 right-4 bg-tertiary-container px-3 py-1 rounded text-[10px] font-bold tracking-widest text-on-tertiary-container">
+                                TRENDING</div>
+                        </div>
+                        <div class="p-6">
+                            <p class="text-xs font-label tracking-widest text-tertiary uppercase mb-2">Business</p>
+                            <h4
+                                class="font-headline text-xl font-bold mb-4 leading-tight group-hover:text-primary transition-colors">
+                                Product Strategy: From MVP to Scale</h4>
+                            <div class="flex items-center gap-3 mb-6">
+                                <img class="w-8 h-8 rounded-full object-cover grayscale"
+                                    data-alt="portrait of a confident tech entrepreneur wearing a grey blazer in a professional urban setting"
+                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSjdN_OJDV1Hq1MhMZ_dYJRHXuNq8juX4bE6GkDwvJHcDoRj1IyXSaxiaSdePtjhgU4Br_0EF0nuIegaLlgi_Xwk1jctCNOP45xK0b_9yNMiijKiDesALNp6LiiaqqcFlGvyH2ZzsGudLECpxUwRXOlbqTcJK_HdYM468psfyPJysVjC4lcTb0gSjcRxjdtFzfKcDXVSi5vL3jo8Uw0n0wk2a1YwBYYKEFT7iN-tWm2bn5ardDyGS69On6Hi_vbzKIsUL4DCGskRlY" />
+                                <span class="text-sm text-on-surface-variant">Marcus Vane</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-6 border-t border-outline-variant/10">
+                                <div class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-primary text-sm"
+                                        style="font-variation-settings: 'FILL' 1;">star</span>
+                                    <span class="text-sm font-bold">5.0</span>
+                                    <span class="text-xs text-on-surface-variant">(940)</span>
+                                </div>
+                                <span class="text-primary-container font-bold text-lg">$199.99</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Testimonials -->
+        <section class="py-32 px-8 overflow-hidden">
+            <div class="max-w-[1440px] mx-auto relative">
+                <div class="absolute -top-12 -left-12 opacity-5">
+                    <span class="material-symbols-outlined text-[200px]" data-icon="format_quote">format_quote</span>
+                </div>
+                <div class="relative z-10 text-center max-w-2xl mx-auto mb-20">
+                    <h2 class="font-headline text-4xl font-bold mb-4">Learner Voices</h2>
+                    <p class="text-on-surface-variant">Real stories from our global community of luminaries.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div class="p-10 rounded-2xl bg-surface-container-low ghost-border relative">
+                        <p class="text-xl italic text-on-surface leading-relaxed mb-8">
+                            "LUMINARY transformed how our engineering team thinks about AI implementation. The depth of
+                            instruction isn't just theoretical—it's immediately applicable to our stack."
+                        </p>
+                        <div class="flex items-center gap-4">
+                            <img class="w-12 h-12 rounded-full grayscale border-2 border-primary/20"
+                                data-alt="portrait of a smiling woman with glasses and dark hair tied back, representing a tech lead professional"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsQPp40UpDeuR17e_C1tdiggc-uzaSw4qaa40gn1neCvkVLvngzY4yaUfObVa2BDuNGHXmBkPfw_0yYOtIB_GNLI-YXl3FHx1M0VMUOf6Xb5QC8SjFSqSJ6DYAcBJrNGN76hEhcij5vtyJK5G819CvV7Fm_fVQWdzM_5mG-c1xQs2tKfhd7t7xe0Zz-TXP7_c8m1cNcrAEj7aOqHkpDIgx_hS-9yP6b6VKQ7WnGVsZryTn3HsV_9Lfh9wXXh3ElRxkZLXAP3CfLzfJ" />
+                            <div>
+                                <h5 class="font-bold">Elena Rodriguez</h5>
+                                <p class="text-xs text-on-surface-variant tracking-wider uppercase">Senior Tech Lead,
+                                    Quantum</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-10 rounded-2xl bg-surface-container-low ghost-border relative">
+                        <p class="text-xl italic text-on-surface leading-relaxed mb-8">
+                            "The editorial quality of the platform is unmatched. It feels like learning from a premium
+                            publication rather than a generic MOOC. The community support is the cherry on top."
+                        </p>
+                        <div class="flex items-center gap-4">
+                            <img class="w-12 h-12 rounded-full grayscale border-2 border-primary/20"
+                                data-alt="portrait of a man with a beard and smiling eyes, wearing a casual denim shirt in soft natural light"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3Ckaoj1yt8lxXM8l81bKOuTq1VxwIHnA7KbU2H9dKcL6DxQYkA_sNGmJrEJjhQCBgOz1zlrNPfs0mabngTddGKP8kttxwyGaZZymZ5wC7m05fY4RXB0ce8DF7pQoI13Tn9bsNP8oFWfGEDh3MPkUXkz21fPJSzZfdBPKk4n6SOiaor-AHBaPoVsVFI8UhXEh4dDISQfzB0efU_XPP8QCSvZmlj3sIkvRCinQ0dTmZtvQhYVUnjHkdgs4HL4p5Abm9TI50UpwZ1tXC" />
+                            <div>
+                                <h5 class="font-bold">Jameson Wu</h5>
+                                <p class="text-xs text-on-surface-variant tracking-wider uppercase">Product Designer,
+                                    Apex.io</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Footer -->
+    <footer class="bg-[#0b0e14] w-full border-t border-[#59413c]/15">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-12 px-12 py-16 max-w-[1440px] mx-auto">
+            <div class="md:col-span-1">
+                <span class="text-xl font-bold text-[#e1e2ea] mb-4 block font-headline">LUMINARY</span>
+                <p class="text-[#e1e2ea]/60 text-sm leading-relaxed max-w-xs">
+                    Illuminating paths for the next generation of digital leaders and creative innovators.
+                </p>
+            </div>
+            <div>
+                <h6 class="text-[#ff6b4a] font-headline font-bold text-xs tracking-widest uppercase mb-6">Platform</h6>
+                <ul class="space-y-4">
+                    <li><a class="text-[#e1e2ea]/60 text-sm font-body hover:text-[#ff6b4a] transition-colors"
+                            href="#">Browse Courses</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-sm font-body hover:text-[#ff6b4a] transition-colors"
+                            href="#">Certifications</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-sm font-body hover:text-[#ff6b4a] transition-colors"
+                            href="#">Instructor Portal</a></li>
+                </ul>
+            </div>
+            <div>
+                <h6 class="text-[#ff6b4a] font-headline font-bold text-xs tracking-widest uppercase mb-6">Company</h6>
+                <ul class="space-y-4">
+                    <li><a class="text-[#e1e2ea]/60 text-sm font-body hover:text-[#ff6b4a] transition-colors"
+                            href="#">About Us</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-sm font-body hover:text-[#ff6b4a] transition-colors"
+                            href="#">Careers</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-sm font-body hover:text-[#ff6b4a] transition-colors"
+                            href="#">Contact Us</a></li>
+                </ul>
+            </div>
+            <div>
+                <h6 class="text-[#ff6b4a] font-headline font-bold text-xs tracking-widest uppercase mb-6">Legal &amp;
+                    Help</h6>
+                <ul class="space-y-4">
+                    <li><a class="text-[#e1e2ea]/60 text-sm font-body hover:text-[#ff6b4a] transition-colors"
+                            href="#">Privacy Policy</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-sm font-body hover:text-[#ff6b4a] transition-colors"
+                            href="#">Terms of Service</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-sm font-body hover:text-[#ff6b4a] transition-colors"
+                            href="#">Help Center</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="px-12 py-8 border-t border-[#59413c]/10 text-center">
+            <p class="text-[#e1e2ea]/40 text-[10px] tracking-[0.2em] uppercase font-label">© 2024 LUMINARY E-LEARNING.
+                ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

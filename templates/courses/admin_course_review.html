@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Course: {{ course.title }} | Admin | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  body > .flex-grow { padding-top: 0 !important; }
+
+  .dash-header {
+    background: #0b0e14;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+    padding: 64px 32px 48px;
+    margin-top: 64px;
+  }
+
+  .i-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .i-badge.published { background: rgba(56,214,163,0.1); color: #38d6a3; border: 1px solid rgba(56,214,163,0.3); }
+  .i-badge.draft { background: rgba(225,191,184,0.1); color: rgba(225,191,184,0.7); border: 1px solid rgba(225,191,184,0.2); }
+  .i-badge.pending { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+  
+  .review-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 32px;
+  }
+  
+  @media(max-width: 900px) {
+    .review-grid { grid-template-columns: 1fr; }
+  }
+
+  .section-card {
+    background: #191c22;
+    border: 1px solid rgba(89,65,60,0.2);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #e1e2ea;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .info-item {
+    margin-bottom: 20px;
+  }
+  .info-label {
+    font-size: 12px;
+    color: rgba(225,191,184,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .info-value {
+    font-size: 15px;
+    color: #e1e2ea;
+    line-height: 1.5;
+  }
+
+  /* Form Select */
+  .form-select {
+    width: 100%;
+    background: #101319;
+    border: 1px solid rgba(89,65,60,0.3);
+    color: #e1e2ea;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    appearance: none;
+    transition: all 0.2s;
+    margin-bottom: 24px;
+  }
+  .form-select:focus { border-color: #ffb4a3; }
+  
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg,#ffb4a3,#ff6b4a);
+    color: #3d0600;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 14px 24px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: filter 0.2s;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="background:#101319;min-height:100vh;">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div style="max-width:1380px;margin:0 auto;width:100%;">
+      <a href="{% url 'courses:admin_course_list' %}?status={{ course.status }}" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#ffb4a3;text-decoration:none;margin-bottom:16px;">
+        <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span> Back to Course List
+      </a>
+      <h1 style="font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;color:#e1e2ea;margin:0 0 8px;letter-spacing:-0.02em;">Course Content Review</h1>
+      <p style="font-size:14px;color:rgba(225,191,184,0.6);">Assess the instructional materials before platform publication.</p>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div style="max-width:1380px;margin:0 auto;padding:48px 32px 80px;">
+    
+    <div class="review-grid">
+      
+      <!-- Left Column: Course Details -->
+      <div>
+        <div class="section-card">
+          <div class="i-badge {% if course.status == 'published' %}published{% elif course.status == 'pending' %}pending{% else %}draft{% endif %}">
+            {{ course.get_status_display }}
+          </div>
+          <h2 style="font-family:'Outfit',sans-serif;font-size:28px;font-weight:700;color:#e1e2ea;margin:0 0 24px;">{{ course.title }}</h2>
+          
+          <div class="info-item">
+            <div class="info-label">Instructor</div>
+            <div class="info-value" style="display:flex;align-items:center;gap:8px;">
+              <span class="material-symbols-outlined" style="font-size:18px;color:#ffb4a3;">person</span>
+              {{ course.instructor.username }} ({{ course.instructor.email }})
+            </div>
+          </div>
+          
+          <div class="info-item">
+            <div class="info-label">Category</div>
+            <div class="info-value">{{ course.category }}</div>
+          </div>
+          
+          <div class="info-item">
+            <div class="info-label">Description</div>
+            <div class="info-value">{{ course.description }}</div>
+          </div>
+          
+          <div class="info-item">
+            <div class="info-label">Date Submitted</div>
+            <div class="info-value">{{ course.created_at|date:"F j, Y, g:i a" }}</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">
+            <span class="material-symbols-outlined">menu_book</span> Course Structure Overview
+          </div>
+          
+          {% if course.modules.all %}
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              {% for module in course.modules.all %}
+              <div style="background:#101319;border:1px solid rgba(89,65,60,0.2);padding:16px 20px;border-radius:8px;">
+                <h4 style="font-size:15px;font-weight:700;color:#e1e2ea;margin:0 0 8px;">Module {{ module.order }}: {{ module.title }}</h4>
+                <div style="display:flex;gap:16px;font-size:13px;color:rgba(225,191,184,0.6);">
+                  <span style="display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined" style="font-size:14px;">video_library</span> {{ module.video_lectures.count }} Videos</span>
+                  <span style="display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined" style="font-size:14px;">description</span> {{ module.study_materials.count }} Materials</span>
+                  <span style="display:flex;align-items:center;gap:4px;"><span class="material-symbols-outlined" style="font-size:14px;">assignment</span> {{ module.assignments.count }} Assignments</span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div style="padding:24px;text-align:center;color:rgba(225,191,184,0.5);border:1px dashed rgba(89,65,60,0.3);border-radius:8px;">
+              No modules have been added to this course yet.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right Column: Action Form -->
+      <div>
+        <div class="section-card" style="position:sticky;top:100px;">
+          <div class="section-title" style="color:#ffb4a3;border-color:rgba(255,107,74,0.2);">
+            <span class="material-symbols-outlined">gavel</span> Approval Action
+          </div>
+          
+          <p style="font-size:13px;color:rgba(225,191,184,0.6);margin-bottom:24px;">
+            Update the course status. Setting it to <strong>Published</strong> makes it live for all students. Setting it back to <strong>Draft</strong> will hide it from the catalog.
+          </p>
+
+          <form method="post">
+            {% csrf_token %}
+            <div style="position:relative;">
+              <label for="{{ form.status.id_for_label }}" class="info-label">Update Status</label>
+              <select name="{{ form.status.name }}" id="{{ form.status.id_for_label }}" class="form-select">
+                {% for value, text in form.status.field.choices %}
+                  <option value="{{ value }}" {% if form.status.value == value %}selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+              </select>
+              <span class="material-symbols-outlined" style="position:absolute;right:14px;top:40px;color:rgba(225,191,184,0.5);pointer-events:none;">expand_more</span>
+            </div>
+            
+            <button type="submit" class="btn-primary">Update Course Status</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

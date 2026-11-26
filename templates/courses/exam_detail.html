@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Exam: {{ exam.title }} | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  body > .flex-grow { padding-top: 0 !important; }
+  .exam-wrapper {
+    background: #101319;
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+  .exam-container { max-width: 900px; margin: 0 auto; }
+  .q-card {
+    background: #191c22;
+    border: 1px solid rgba(89,65,60,0.2);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .q-card:hover { border-color: rgba(255,107,74,0.3); }
+  .q-header {
+    padding: 16px 24px;
+    background: rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .q-body { padding: 16px 24px 20px; }
+  .choice-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 4px 4px 4px 0;
+  }
+  .choice-correct {
+    background: rgba(56,214,163,0.1);
+    border: 1px solid rgba(56,214,163,0.3);
+    color: #38d6a3;
+  }
+  .choice-wrong {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(89,65,60,0.2);
+    color: rgba(225,191,184,0.6);
+  }
+  .add-choice-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .inline-input {
+    background: #101319;
+    border: 1px solid rgba(168,138,131,0.3);
+    color: #e1e2ea;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+    flex: 1;
+    min-width: 200px;
+    transition: border-color 0.2s;
+  }
+  .inline-input:focus { border-color: #ffb4a3; }
+  .inline-input:-webkit-autofill,
+  .inline-input:-webkit-autofill:hover,
+  .inline-input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #101319 inset !important;
+    -webkit-text-fill-color: #e1e2ea !important;
+    caret-color: #e1e2ea;
+  }
+  .inline-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: linear-gradient(135deg,#ffb4a3,#ff6b4a);
+    border: none;
+    color: #3d0600;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter 0.2s;
+  }
+  .inline-btn:hover { filter: brightness(1.08); }
+  .add-q-form {
+    background: #191c22;
+    border: 1px solid rgba(89,65,60,0.2);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 24px;
+  }
+  .form-lbl {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(225,191,184,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .form-inp {
+    width: 100%;
+    background: #101319;
+    border: 1px solid rgba(168,138,131,0.3);
+    color: #e1e2ea;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+  }
+  .form-inp:focus { border-color: #ffb4a3; }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .status-ready { background: rgba(56,214,163,0.1); border: 1px solid rgba(56,214,163,0.3); color: #38d6a3; }
+  .status-pending { background: rgba(255,107,74,0.1); border: 1px solid rgba(255,107,74,0.3); color: #ff6b4a; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exam-wrapper">
+<div class="exam-container">
+
+  <!-- Header -->
+  <div style="margin-bottom:32px;">
+    <a href="{% url 'courses:course_update' exam.course.pk %}" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#ffb4a3;text-decoration:none;margin-bottom:16px;">
+      <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span> Back to Course
+    </a>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#ff6b4a;margin-bottom:8px;">MCQ Examination</div>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:32px;font-weight:800;color:#e1e2ea;margin:0 0 8px;letter-spacing:-0.02em;">{{ exam.title }}</h1>
+        <p style="font-size:13px;color:rgba(225,191,184,0.5);">{{ exam.course.title }} &nbsp;&middot;&nbsp; {{ exam.duration_minutes }} minutes &nbsp;&middot;&nbsp; 10 questions &times; 2 marks = <strong style="color:#ffb4a3;">20 marks total</strong> &nbsp;&middot;&nbsp; Pass: <strong style="color:#38d6a3;">10/20 marks</strong></p>
+      </div>
+      <div style="text-align:center;background:#191c22;border:1px solid rgba(89,65,60,0.2);border-radius:16px;padding:20px 28px;">
+        <div style="font-family:'Outfit',sans-serif;font-size:48px;font-weight:800;line-height:1;color:{% if q_count == 10 %}#38d6a3{% else %}#ff6b4a{% endif %};">{{ q_count }}<span style="font-size:24px;opacity:0.5;">/10</span></div>
+        <div style="font-size:11px;color:rgba(225,191,184,0.4);margin-top:6px;text-transform:uppercase;letter-spacing:0.08em;">Questions Added</div>
+        {% if q_count == 10 %}
+          <div class="status-badge status-ready" style="margin-top:10px;">&#10003; Exam Ready</div>
+        {% elif q_count == 0 %}
+          <div class="status-badge status-pending" style="margin-top:10px;">No questions yet</div>
+        {% else %}
+          <div class="status-badge status-pending" style="margin-top:10px;">Need {{ questions_needed }} more</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Banner -->
+  {% if q_count < 10 %}
+  <div style="background:rgba(255,107,74,0.06);border:1px solid rgba(255,107,74,0.2);border-radius:12px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:12px;">
+    <span class="material-symbols-outlined" style="color:#ff6b4a;font-size:20px;">info</span>
+    <div style="font-size:13px;color:#ffb4a3;">
+      <strong>{{ questions_needed }} more question{{ questions_needed|pluralize }} needed.</strong>
+      Each question needs at least 2 choices with exactly 1 marked as correct. Students must score &ge;10/20 to pass.
+    </div>
+  </div>
+  {% else %}
+  <div style="background:rgba(56,214,163,0.06);border:1px solid rgba(56,214,163,0.2);border-radius:12px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:12px;">
+    <span class="material-symbols-outlined" style="color:#38d6a3;font-size:20px;">check_circle</span>
+    <div style="font-size:13px;color:#38d6a3;">
+      <strong>Exam is complete and active!</strong> Students can now take this exam after watching all course videos.
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Django messages -->
+  {% if messages %}
+  {% for msg in messages %}
+  <div style="padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13px;{% if 'success' in msg.tags %}background:rgba(56,214,163,0.1);border:1px solid rgba(56,214,163,0.2);color:#38d6a3;{% elif 'error' in msg.tags %}background:rgba(255,75,75,0.1);border:1px solid rgba(255,75,75,0.2);color:#ff4b4b;{% else %}background:rgba(255,180,163,0.08);border:1px solid rgba(255,180,163,0.2);color:#ffb4a3;{% endif %}">
+    {{ msg }}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <!-- Questions List -->
+  <h2 style="font-size:14px;font-weight:800;color:rgba(225,191,184,0.4);text-transform:uppercase;letter-spacing:0.1em;margin:0 0 16px;">Questions</h2>
+
+  {% for question in exam.questions.all %}
+  <div class="q-card">
+    <div class="q-header">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;" id="q-text-container-{{ question.id }}">
+        <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,107,74,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;color:#ff6b4a;">{{ forloop.counter }}</span>
+        </div>
+        <p style="font-size:14px;color:#e1e2ea;font-weight:600;margin:0;line-height:1.5;">{{ question.text }}</p>
+      </div>
+
+      <!-- Inline Edit Form -->
+      <form action="{% url 'courses:question_edit' question.id %}" method="post" id="q-edit-form-{{ question.id }}" style="display:none; flex:1; align-items:center; gap:8px;">
+        {% csrf_token %}
+        <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,107,74,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;color:#ff6b4a;">{{ forloop.counter }}</span>
+        </div>
+        <input type="text" name="text" value="{{ question.text }}" class="inline-input" style="padding:6px 10px; font-size:13px; color:#e1e2ea; background:#101319; -webkit-text-fill-color:#e1e2ea;" required>
+        <input type="hidden" name="order" value="{{ question.order }}">
+        <button type="submit" class="inline-btn" style="padding:6px 12px;">Save</button>
+        <button type="button" class="inline-btn" style="padding:6px 12px; background:rgba(255,255,255,0.05); color:#e1e2ea; border:1px solid rgba(89,65,60,0.2);" onclick="toggleQuestionEdit('{{ question.id }}')">Cancel</button>
+      </form>
+
+      <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">
+        <button type="button" style="background:none; border:none; color:rgba(225,191,184,0.5); cursor:pointer; display:flex; align-items:center; padding:4px;" onclick="toggleQuestionEdit('{{ question.id }}')" title="Edit Question">
+          <span class="material-symbols-outlined" style="font-size:18px;">edit</span>
+        </button>
+        <form action="{% url 'courses:question_delete' question.id %}" method="post" onsubmit="return confirm('Are you sure you want to delete this question? This will also delete all its choices.');" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" style="background:none; border:none; color:#ff4b4b; cursor:pointer; display:flex; align-items:center; padding:4px;" title="Delete Question">
+            <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+          </button>
+        </form>
+        <div style="font-size:11px;font-weight:800;color:rgba(225,191,184,0.4);background:rgba(255,255,255,0.04);border:1px solid rgba(89,65,60,0.2);padding:4px 10px;border-radius:20px;">2 marks</div>
+      </div>
+    </div>
+    <div class="q-body">
+      <!-- Existing choices -->
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;">
+        {% for choice in question.choices.all %}
+          <span class="choice-chip {% if choice.is_correct %}choice-correct{% else %}choice-wrong{% endif %}" id="choice-display-{{ choice.id }}" style="display: inline-flex; align-items: center; gap: 6px;">
+            {% if choice.is_correct %}
+              <span class="material-symbols-outlined" style="font-size:14px;">check_circle</span>
+            {% else %}
+              <span style="width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(225,191,184,0.3);display:inline-block;"></span>
+            {% endif %}
+            <span style="margin-right:4px;">{{ choice.text }}</span>
+            <button type="button" style="background:none; border:none; color:inherit; opacity:0.5; cursor:pointer; padding:0; display:inline-flex; align-items:center; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'" onclick="toggleChoiceEdit('{{ choice.id }}')" title="Edit Choice">
+              <span class="material-symbols-outlined" style="font-size:13px;">edit</span>
+            </button>
+            <form action="{% url 'courses:choice_delete' choice.id %}" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this choice?');">
+              {% csrf_token %}
+              <button type="submit" style="background:none; border:none; color:#ff4b4b; opacity:0.6; cursor:pointer; padding:0; display:inline-flex; align-items:center; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.6'" title="Delete Choice">
+                <span class="material-symbols-outlined" style="font-size:13px;">close</span>
+              </button>
+            </form>
+          </span>
+
+          <!-- Choice Edit Inline Form -->
+          <form action="{% url 'courses:choice_edit' choice.id %}" method="post" id="choice-edit-form-{{ choice.id }}" style="display:none; align-items:center; gap:6px; background:#151820; border:1px solid rgba(255,107,74,0.2); border-radius:20px; padding:4px 12px; margin:4px 4px 4px 0;">
+            {% csrf_token %}
+            <input type="text" name="text" value="{{ choice.text }}" class="inline-input" style="padding:2px 8px; font-size:12px; border-radius:12px; min-width:120px; flex:none; color:#e1e2ea; background:#101319; -webkit-text-fill-color:#e1e2ea;" required>
+            <label style="display:flex; align-items:center; gap:4px; font-size:11px; color:rgba(225,191,184,0.7); cursor:pointer;">
+              <input type="checkbox" name="is_correct" {% if choice.is_correct %}checked{% endif %} style="width:13px; height:13px; accent-color:#38d6a3;">
+              Correct
+            </label>
+            <button type="submit" class="inline-btn" style="padding:2px 8px; font-size:11px; border-radius:12px;">Save</button>
+            <button type="button" class="inline-btn" style="padding:2px 8px; font-size:11px; border-radius:12px; background:rgba(255,255,255,0.05); color:#e1e2ea; border:1px solid rgba(89,65,60,0.2);" onclick="toggleChoiceEdit('{{ choice.id }}')">Cancel</button>
+          </form>
+        {% empty %}
+          <span style="font-size:12px;color:rgba(225,191,184,0.3);font-style:italic;">No choices added yet — add at least 2 choices below</span>
+        {% endfor %}
+      </div>
+
+      <!-- Add choice inline form -->
+      {% if question.choices.count < 6 %}
+      <form action="{% url 'courses:choice_create' question.id %}" method="post" class="add-choice-form">
+        {% csrf_token %}
+        <input type="text" name="text" placeholder="Enter answer choice text..." class="inline-input" required>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:700;color:rgba(225,191,184,0.6);">
+          <input type="checkbox" name="is_correct" style="width:16px;height:16px;accent-color:#38d6a3;">
+          Correct Answer
+        </label>
+        <button type="submit" class="inline-btn">Add Choice</button>
+      </form>
+      {% else %}
+      <div style="font-size:11px;color:rgba(225,191,184,0.3);font-style:italic;">Max 6 choices per question.</div>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div style="background:#191c22;border:1.5px dashed rgba(89,65,60,0.3);border-radius:16px;padding:48px;text-align:center;margin-bottom:24px;">
+    <span class="material-symbols-outlined" style="font-size:48px;color:rgba(225,191,184,0.15);display:block;margin-bottom:12px;">quiz</span>
+    <p style="font-size:14px;color:rgba(225,191,184,0.4);">No questions yet. Add your first question below.</p>
+  </div>
+  {% endfor %}
+
+  <!-- Add New Question Form -->
+  {% if q_count < 10 %}
+  <div class="add-q-form">
+    <h3 style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#e1e2ea;margin:0 0 20px;display:flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="color:#ff6b4a;">add_circle</span>
+      Add Question {{ next_question_number }} of 10
+    </h3>
+    <form action="{% url 'courses:question_create' exam.id %}" method="post">
+      {% csrf_token %}
+      <div style="margin-bottom:16px;">
+        <label class="form-lbl">Question Text</label>
+        <textarea name="text" rows="3" class="form-inp" placeholder="Type your MCQ question here... (e.g. What is the output of print(2+2)?)" required
+                  onfocus="this.style.borderColor='#ffb4a3'" onblur="this.style.borderColor='rgba(168,138,131,0.3)'"></textarea>
+      </div>
+      <input type="hidden" name="order" value="{{ next_question_number }}">
+      <button type="submit" style="background:linear-gradient(135deg,#ffb4a3,#ff6b4a);color:#3d0600;padding:12px 28px;border-radius:8px;border:none;font-size:13px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:0.05em;display:inline-flex;align-items:center;gap:8px;transition:filter 0.2s;" onmouseover="this.style.filter='brightness(1.08)'" onmouseout="this.style.filter='none'">
+        <span class="material-symbols-outlined" style="font-size:16px;">save</span>
+        Save Question &amp; Add Choices
+      </button>
+    </form>
+  </div>
+  {% else %}
+  <div style="background:#191c22;border:1px solid rgba(56,214,163,0.2);border-radius:16px;padding:28px;text-align:center;margin-top:8px;">
+    <span class="material-symbols-outlined" style="font-size:40px;color:#38d6a3;display:block;margin-bottom:12px;">task_alt</span>
+    <h3 style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:#e1e2ea;margin:0 0 8px;">All 10 questions added!</h3>
+    <p style="font-size:13px;color:rgba(225,191,184,0.5);margin-bottom:20px;">This exam is now active. Students will see it after completing all course videos.</p>
+    <a href="{% url 'courses:course_update' exam.course.pk %}" style="background:linear-gradient(135deg,#38d6a3,#059669);color:#111418;padding:12px 28px;border-radius:8px;font-size:13px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+      <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span>
+      Back to Course
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+</div>
+<script>
+  function toggleQuestionEdit(qId) {
+    const textContainer = document.getElementById(`q-text-container-${qId}`);
+    const editForm = document.getElementById(`q-edit-form-${qId}`);
+    if (editForm.style.display === 'none') {
+      textContainer.style.display = 'none';
+      editForm.style.display = 'flex';
+      editForm.querySelector('input[type="text"]').focus();
+    } else {
+      textContainer.style.display = 'flex';
+      editForm.style.display = 'none';
+    }
+  }
+
+  function toggleChoiceEdit(choiceId) {
+    const displaySpan = document.getElementById(`choice-display-${choiceId}`);
+    const editForm = document.getElementById(`choice-edit-form-${choiceId}`);
+    if (editForm.style.display === 'none') {
+      displaySpan.style.display = 'none';
+      editForm.style.display = 'inline-flex';
+      editForm.querySelector('input[type="text"]').focus();
+    } else {
+      displaySpan.style.display = 'inline-flex';
+      editForm.style.display = 'none';
+    }
+  }
+</script>
+{% endblock %}

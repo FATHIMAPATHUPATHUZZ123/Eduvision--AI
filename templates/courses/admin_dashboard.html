@@ -1,0 +1,412 @@
+{% extends 'base.html' %}
+
+{% block title %}Command Center | Eduvision AI Analytics{% endblock %}
+
+{% block extra_head %}
+<style>
+  body > .flex-grow { padding-top: 0 !important; }
+
+  :root {
+    --admin-purple: #8a70ff;
+    --admin-teal: #38d6a3;
+    --admin-blue: #3b82f6;
+    --admin-gold: #fbbf24;
+    --admin-bg: #0b0e14;
+    --admin-card: #151820;
+  }
+
+  .dash-container {
+    background: var(--admin-bg);
+    min-height: 100vh;
+    color: #e1e2ea;
+  }
+
+  .dash-header {
+    background: linear-gradient(180deg, #0f1219 0%, var(--admin-bg) 100%);
+    border-bottom: 1px solid rgba(138, 112, 255, 0.1);
+    padding: 80px 40px 40px;
+    margin-top: 64px;
+  }
+
+  .admin-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+    padding: 40px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  /* Stat Card Upgrade */
+  .stat-card-v2 {
+    grid-column: span 3;
+    background: var(--admin-card);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .stat-card-v2:hover {
+    transform: translateY(-5px);
+    border-color: rgba(138, 112, 255, 0.3);
+    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+  }
+  .stat-card-v2::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle at top right, rgba(138, 112, 255, 0.1), transparent);
+    pointer-events: none;
+  }
+
+  .v2-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    font-size: 24px;
+  }
+
+  .v2-value {
+    font-family: 'Outfit', sans-serif;
+    font-size: 32px; font-weight: 800;
+    margin-bottom: 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .v2-label {
+    font-size: 12px; font-weight: 700;
+    color: rgba(225, 191, 184, 0.4);
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+
+  .v2-trend {
+    font-size: 11px; font-weight: 700;
+    margin-top: 12px; display: flex; align-items: center; gap: 4px;
+  }
+  .v2-trend.up { color: var(--admin-teal); }
+
+  /* Analytics Panel */
+  .analytics-panel {
+    grid-column: span 8;
+    background: var(--admin-card);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 24px;
+    padding: 32px;
+  }
+
+  .chart-container {
+    height: 240px;
+    margin-top: 24px;
+    display: flex; align-items: flex-end; gap: 12px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .chart-bar {
+    flex: 1;
+    background: linear-gradient(180deg, var(--admin-purple), rgba(138, 112, 255, 0.2));
+    border-radius: 6px 6px 0 0;
+    position: relative;
+    transition: height 1s ease-out;
+  }
+  .chart-bar:hover { filter: brightness(1.2); cursor: pointer; }
+  .chart-bar::after {
+    content: attr(data-val);
+    position: absolute; top: -25px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px; font-weight: 800; color: var(--admin-purple);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .chart-bar:hover::after { opacity: 1; }
+
+  /* Activity Feed */
+  .activity-panel {
+    grid-column: span 4;
+    background: var(--admin-card);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 24px;
+    padding: 32px;
+    display: flex; flex-direction: column;
+  }
+
+  .activity-item {
+    display: flex; gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .activity-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+
+  /* Table Overhaul */
+  .table-panel {
+    grid-column: span 12;
+    background: var(--admin-card);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .styled-table {
+    width: 100%; border-collapse: collapse;
+  }
+  .styled-table th {
+    text-align: left; padding: 20px 24px;
+    background: rgba(0,0,0,0.2);
+    font-size: 12px; font-weight: 700; color: rgba(225,191,184,0.4);
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .styled-table td {
+    padding: 24px; border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .styled-table tr:last-child td { border-bottom: none; }
+
+  .status-pill {
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 800;
+  }
+  .status-pill.pending { background: rgba(251,191,36,0.1); color: var(--admin-gold); }
+
+  .btn-primary-v2 {
+    background: linear-gradient(135deg, var(--admin-purple), #c084fc);
+    color: white; border: none; padding: 12px 24px;
+    border-radius: 12px; font-weight: 700; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.2s;
+  }
+  .btn-primary-v2:hover { transform: scale(1.02); filter: brightness(1.1); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-container">
+  
+  <!-- Header Section -->
+  <div class="dash-header">
+    <div style="max-width:1600px; margin:0 auto; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+          <span style="padding:4px 10px; background:rgba(138,112,255,0.1); color:var(--admin-purple); border-radius:6px; font-size:10px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase;">Admin Core v2.0</span>
+          <span style="color:rgba(225,191,184,0.3); font-size:12px;">Last login: {{ user.last_login|date:"H:i" }}</span>
+        </div>
+        <h1 style="font-family:'Outfit',sans-serif; font-size:42px; font-weight:800; letter-spacing:-0.03em; margin:0;">System Analytics</h1>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:flex-end;">
+        <a href="{% url 'courses:admin_user_list' %}" class="btn-primary-v2" style="background:rgba(255,255,255,0.05); color:white; border:1px solid rgba(255,255,255,0.1); padding:10px 18px; font-size:12px;">
+          <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle;">group</span> Users
+        </a>
+        <a href="{% url 'courses:admin_enrollment_list' %}" class="btn-primary-v2" style="background:rgba(255,255,255,0.05); color:white; border:1px solid rgba(255,255,255,0.1); padding:10px 18px; font-size:12px;">
+          <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle;">assignment_ind</span> Enrollments
+        </a>
+        <a href="{% url 'courses:admin_complaint_list' %}" class="btn-primary-v2" style="background:rgba(255,255,255,0.05); color:white; border:1px solid rgba(255,255,255,0.1); padding:10px 18px; font-size:12px;">
+          <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle;">support_agent</span> Tickets
+          {% if pending_complaints_count > 0 %}
+          <span style="background:var(--admin-gold); color:#000; font-size:9px; padding:2px 6px; border-radius:10px; font-weight:800; margin-left:4px;">{{ pending_complaints_count }}</span>
+          {% endif %}
+        </a>
+        <a href="{% url 'courses:admin_course_reports' %}" class="btn-primary-v2" style="background:rgba(255,255,255,0.05); color:white; border:1px solid rgba(255,75,75,0.25); padding:10px 18px; font-size:12px;">
+          <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle;">flag</span> Reports
+          {% if pending_course_reports_count > 0 %}
+          <span style="background:#ef4444; color:#fff; font-size:9px; padding:2px 6px; border-radius:10px; font-weight:800; margin-left:4px;">{{ pending_course_reports_count }}</span>
+          {% endif %}
+        </a>
+        <a href="{% url 'courses:admin_system_logs' %}" class="btn-primary-v2" style="background:rgba(255,255,255,0.05); color:white; border:1px solid rgba(255,255,255,0.1); padding:10px 18px; font-size:12px;">
+          <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle;">terminal</span> Logs
+        </a>
+        <a href="{% url 'courses:admin_course_list' %}" class="btn-primary-v2" style="padding:10px 18px; font-size:12px;">
+          <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle;">rocket_launch</span> Courses
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    
+    <!-- 1. Stats Row -->
+    <div class="stat-card-v2" style="grid-column: span 3;">
+      <div class="v2-icon" style="background:rgba(59,130,246,0.1); color:var(--admin-blue);"><span class="material-symbols-outlined">payments</span></div>
+      <div class="v2-value">${{ revenue }}</div>
+      <div class="v2-label">Est. Revenue</div>
+      <div class="v2-trend up"><span class="material-symbols-outlined" style="font-size:14px;">trending_up</span> {{ growth_rate }}</div>
+    </div>
+
+    <div class="stat-card-v2" style="grid-column: span 3;">
+      <div class="v2-icon" style="background:rgba(56,214,163,0.1); color:var(--admin-teal);"><span class="material-symbols-outlined">group</span></div>
+      <div class="v2-value">{{ total_users }}</div>
+      <div class="v2-label">Total Platform Users</div>
+      <div class="v2-trend up"><span class="material-symbols-outlined" style="font-size:14px;">bolt</span> {{ active_now }} Active Now</div>
+    </div>
+
+    <div class="stat-card-v2" style="grid-column: span 3;">
+      <div class="v2-icon" style="background:rgba(138,112,255,0.1); color:var(--admin-purple);"><span class="material-symbols-outlined">school</span></div>
+      <div class="v2-value">{{ total_courses }}</div>
+      <div class="v2-label">Published Courses</div>
+      <div class="v2-trend" style="color:rgba(225,191,184,0.4);">Target: 100</div>
+    </div>
+
+    <div class="stat-card-v2" style="grid-column: span 3;">
+      <div class="v2-icon" style="background:rgba(251,191,36,0.1); color:var(--admin-gold);"><span class="material-symbols-outlined">pending_actions</span></div>
+      <div class="v2-value">{{ pending_count }}</div>
+      <div class="v2-label">Awaiting Review</div>
+      <div class="v2-trend" style="color:var(--admin-gold);">Priority: High</div>
+    </div>
+
+    <!-- 2. Analytics Row -->
+    <div class="analytics-panel" style="display:flex; gap:32px; flex-wrap:wrap;">
+      <div style="flex:1; min-width:300px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+          <h3 style="font-family:'Outfit',sans-serif; margin:0;">Platform Growth (7 Days)</h3>
+        </div>
+        <div class="chart-container">
+          <div class="chart-bar" style="height:40%;" data-val="12"></div>
+          <div class="chart-bar" style="height:65%;" data-val="18"></div>
+          <div class="chart-bar" style="height:55%;" data-val="15"></div>
+          <div class="chart-bar" style="height:85%;" data-val="24"></div>
+          <div class="chart-bar" style="height:70%;" data-val="19"></div>
+          <div class="chart-bar" style="height:95%;" data-val="28"></div>
+          <div class="chart-bar" style="height:80%;" data-val="22"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:12px; color:rgba(225,191,184,0.3); font-size:11px; font-weight:700;">
+          <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+        </div>
+      </div>
+      
+      <!-- Telemetry Division -->
+      <div style="width:300px; border-left:1px solid rgba(255,255,255,0.05); padding-left:32px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <h3 style="font-family:'Outfit',sans-serif; margin:0 0 20px; display:flex; align-items:center; gap:8px;">
+            <span class="material-symbols-outlined" style="color:var(--admin-purple);">analytics</span> Server Telemetry
+          </h3>
+          
+          <!-- CPU -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+              <span style="color:rgba(225,191,184,0.6);">CPU Usage</span>
+              <span style="font-weight:700; color:var(--admin-purple);">{{ system_metrics.cpu }}%</span>
+            </div>
+            <div style="width:100%; height:6px; background:rgba(255,255,255,0.05); border-radius:3px; overflow:hidden;">
+              <div style="width:{{ system_metrics.cpu }}%; height:100%; background:linear-gradient(90deg, var(--admin-purple), var(--admin-secondary)); border-radius:3px;"></div>
+            </div>
+          </div>
+          
+          <!-- Memory -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+              <span style="color:rgba(225,191,184,0.6);">RAM Utilization</span>
+              <span style="font-weight:700; color:var(--admin-teal);">{{ system_metrics.mem }}%</span>
+            </div>
+            <div style="width:100%; height:6px; background:rgba(255,255,255,0.05); border-radius:3px; overflow:hidden;">
+              <div style="width:{{ system_metrics.mem }}%; height:100%; background:var(--admin-teal); border-radius:3px;"></div>
+            </div>
+          </div>
+          
+          <!-- Disk -->
+          <div style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+              <span style="color:rgba(225,191,184,0.6);">Disk Allocation</span>
+              <span style="font-weight:700; color:var(--admin-blue);">{{ system_metrics.disk }}%</span>
+            </div>
+            <div style="width:100%; height:6px; background:rgba(255,255,255,0.05); border-radius:3px; overflow:hidden;">
+              <div style="width:{{ system_metrics.disk }}%; height:100%; background:var(--admin-blue); border-radius:3px;"></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Sys Details -->
+        <div style="background:rgba(0,0,0,0.15); border-radius:12px; padding:12px; border:1px solid rgba(255,255,255,0.03); font-size:11px; display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:rgba(225,191,184,0.4);">SQLite DB Size:</span>
+            <span style="font-weight:700; color:#fff;">{{ system_metrics.db_size }} MB</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:rgba(225,191,184,0.4);">Engine:</span>
+            <span style="font-weight:700; color:#fff;">Python {{ system_metrics.python_version }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Recent Activity -->
+    <div class="activity-panel">
+      <h3 style="font-family:'Outfit',sans-serif; margin:0 0 20px;">Live Feed</h3>
+      <div style="flex:1; overflow-y:auto; max-height:280px; padding-right:4px;">
+        {% for act in recent_activities %}
+        <div class="activity-item" style="border-bottom:1px solid rgba(255,255,255,0.03); padding:12px 0;">
+          <div style="display:flex; gap:12px;">
+            <div class="activity-icon" style="width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; font-size:16px;">
+              {% if act.type == 'login' %}<span class="material-symbols-outlined" style="color:var(--admin-teal); font-size:16px;">vpn_key</span>
+              {% elif act.type == 'failed_login' %}<span class="material-symbols-outlined" style="color:#ef4444; font-size:16px;">lock_open</span>
+              {% elif act.type == 'course' %}<span class="material-symbols-outlined" style="color:var(--admin-purple); font-size:16px;">movie</span>
+              {% elif act.type == 'user_op' %}<span class="material-symbols-outlined" style="color:var(--admin-teal); font-size:16px;">person_add</span>
+              {% elif act.type == 'security' %}<span class="material-symbols-outlined" style="color:var(--admin-gold); font-size:16px;">gavel</span>
+              {% else %}<span class="material-symbols-outlined" style="color:var(--admin-blue); font-size:16px;">payments</span>{% endif %}
+            </div>
+            <div>
+              <div style="font-size:12px; font-weight:600; color:#e1e2ea;">{{ act.msg }}</div>
+              <div style="font-size:10px; color:rgba(225,191,184,0.3); margin-top:2px;">{{ act.time|timesince }} ago</div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <a href="{% url 'courses:admin_system_logs' %}" style="width:100%; text-align:center; padding:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); color:rgba(225,191,184,0.6); border-radius:12px; font-size:12px; font-weight:700; margin-top:20px; cursor:pointer; text-decoration:none; display:block;">
+        View Audit Log
+      </a>
+    </div>
+
+    <!-- 4. Pending Table -->
+    <div class="table-panel">
+      <div style="padding:24px 32px; border-bottom:1px solid rgba(255,255,255,0.03); display:flex; align-items:center; justify-content:space-between;">
+        <h3 style="font-family:'Outfit',sans-serif; margin:0;">Critical Reviews</h3>
+        <a href="{% url 'courses:admin_course_list' %}?status=pending" style="color:var(--admin-purple); font-size:13px; font-weight:700; text-decoration:none;">View All Queue</a>
+      </div>
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th>Content Path</th>
+            <th>Owner</th>
+            <th>Priority</th>
+            <th>Age</th>
+            <th style="text-align:right;">Access</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for course in pending_courses %}
+          <tr>
+            <td>
+              <div style="font-weight:700;">{{ course.title }}</div>
+              <div style="font-size:11px; color:rgba(225,191,184,0.3); margin-top:2px;">{{ course.category }}</div>
+            </td>
+            <td style="font-size:13px; font-weight:600;">{{ course.instructor.username }}</td>
+            <td><span class="status-pill pending">Manual Review</span></td>
+            <td style="font-size:13px; color:rgba(225,191,184,0.5);">{{ course.created_at|timesince }}</td>
+            <td style="text-align:right;">
+              <a href="{% url 'courses:admin_course_review' course.pk %}" class="btn-primary-v2" style="padding:8px 16px; font-size:12px;">
+                Open Terminal
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" style="text-align:center; padding:60px; color:rgba(225,191,184,0.3);">
+              <span class="material-symbols-outlined" style="font-size:48px; opacity:0.2; display:block; margin-bottom:16px;">verified</span>
+              <div style="font-size:18px; font-weight:700; color:#e1e2ea;">Queue Clear</div>
+              <div style="font-size:13px; margin-top:4px;">All pending content has been processed.</div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

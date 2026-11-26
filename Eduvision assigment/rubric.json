@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question_no": 1,
+      "question": "Explain the difference between a list and a tuple in Python with suitable examples.",
+      "expected_answer": "A list is mutable (can be changed) and uses square brackets []. A tuple is immutable (cannot be changed after creation) and uses parentheses (). Examples: list = [1, 2], tuple = (1, 2).",
+      "max_marks": 8
+    },
+    {
+      "question_no": 2,
+      "question": "What are Python functions? Explain the types of functions in Python with examples.",
+      "expected_answer": "Functions are reusable blocks of code. Types include Built-in functions (like print(), len()) and User-defined functions (created using the 'def' keyword).",
+      "max_marks": 8
+    },
+    {
+      "question_no": 3,
+      "question": "Describe the concept of Object-Oriented Programming (OOP) in Python and explain any four OOP principles.",
+      "expected_answer": "OOP is a programming paradigm based on objects and classes. The four main principles are Encapsulation (bundling data and methods), Inheritance (reusing code from parent classes), Polymorphism (methods doing different things based on the object), and Abstraction (hiding complex details).",
+      "max_marks": 8
+    },
+    {
+      "question_no": 4,
+      "question": "What is exception handling in Python? Explain the use of try, except, finally, and raise statements.",
+      "expected_answer": "Exception handling manages runtime errors. 'try' block lets you test code for errors. 'except' block lets you handle the error. 'finally' block executes code regardless of the result. 'raise' allows you to throw a custom exception.",
+      "max_marks": 8
+    },
+    {
+      "question_no": 5,
+      "question": "Explain Python dictionaries and their important methods with examples.",
+      "expected_answer": "Dictionaries are mutable, unordered collections of key-value pairs enclosed in {}. Important methods include .keys() for fetching keys, .values() for fetching values, and .items() for getting key-value tuples.",
+      "max_marks": 8
+    },
+    {
+      "question_no": 6,
+      "question": "What are Python modules and packages? Explain their advantages and usage.",
+      "expected_answer": "A module is a single Python file containing code. A package is a directory of Python modules with an __init__.py file. They promote code reusability, organization, and namespace management.",
+      "max_marks": 8
+    },
+    {
+      "question_no": 7,
+      "question": "Differentiate between while loop and for loop in Python with examples.",
+      "expected_answer": "A 'for' loop iterates over a sequence (like a list or string) a specific number of times. A 'while' loop repeatedly executes a block of code as long as a specified condition remains true.",
+      "max_marks": 8
+    },
+    {
+      "question_no": 8,
+      "question": "Explain file handling in Python and describe different file modes used while working with files.",
+      "expected_answer": "File handling allows Python to read from and write to files using open(). Modes include 'r' for reading, 'w' for writing (overwrites), 'a' for appending, and 'r+' for reading and writing.",
+      "max_marks": 8
+    },
+    {
+      "question_no": 9,
+      "question": "What is inheritance in Python? Explain different types of inheritance with examples.",
+      "expected_answer": "Inheritance allows a child class to acquire properties from a parent class. Types include Single inheritance (one child, one parent), Multiple inheritance (one child, multiple parents), Multilevel (chain of inheritance), and Hierarchical.",
+      "max_marks": 8
+    },
+    {
+      "question_no": 10,
+      "question": "Explain the role of NumPy and Pandas in Python and mention their real-world applications.",
+      "expected_answer": "NumPy provides support for large, multi-dimensional arrays and mathematical functions. Pandas offers data structures and data analysis tools for manipulating numerical tables and time series. Applications include data science, machine learning, and statistical analysis.",
+      "max_marks": 8
+    }
+  ]
+}

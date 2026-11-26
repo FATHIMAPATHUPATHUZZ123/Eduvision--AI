@@ -1,0 +1,22 @@
+{
+  "questions": [
+    {
+      "question_no": 1,
+      "question": "Explain the CIA Triad in Cybersecurity with examples.",
+      "expected_answer": "The CIA Triad stands for Confidentiality (preventing unauthorized access to information, e.g., encryption), Integrity (ensuring data is accurate and not modified, e.g., hashing), and Availability (ensuring authorized users have timely access to resources, e.g., redundancy and backups).",
+      "max_marks": 25
+    },
+    {
+      "question_no": 2,
+      "question": "What is Phishing and how can users protect themselves?",
+      "expected_answer": "Phishing is a social engineering attack where attackers send fraudulent communications (usually emails) to trick users into revealing sensitive data like passwords or credit cards. Users can protect themselves by checking sender addresses, avoiding clicking suspicious links, and enabling multi-factor authentication (MFA).",
+      "max_marks": 25
+    },
+    {
+      "question_no": 3,
+      "question": "Explain SQL Injection (SQLi) and how to prevent it.",
+      "expected_answer": "SQL Injection is a vulnerability where attackers inject malicious SQL statements into user input fields, allowing them to manipulate databases. It can be prevented using parameterized queries (prepared statements), input validation, and using ORMs.",
+      "max_marks": 30
+    }
+  ]
+}

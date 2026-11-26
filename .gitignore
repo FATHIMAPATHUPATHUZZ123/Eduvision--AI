@@ -1,0 +1,48 @@
+# Personal images
+AI/7.jpg
+
+# Student assignment test files
+Eduvision assigment/testing assign/
+
+# User uploaded files
+media/
+
+# Face recognition files
+saved_models/user_faces/
+AI/saved_models/user_faces/
+*.joblib
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Django database
+db.sqlite3
+
+# Secret files
+.env
+*.log
+
+# User uploaded files
+media/
+
+# Face recognition data
+saved_models/user_faces/
+AI/saved_models/user_faces/
+
+# Python model files
+*.joblib
+
+# Temporary files
+scratch/
+
+# IDE
+.vscode/
+.idea/
+
+# Large installation files
+*.whl

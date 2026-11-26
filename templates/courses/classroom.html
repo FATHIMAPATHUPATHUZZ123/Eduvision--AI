@@ -1,0 +1,1039 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} | Eduvision AI Classroom{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Base reset */
+  body > .flex-grow { padding-top: 0 !important; }
+
+  /* Layout */
+  .classroom-wrapper {
+    display: flex;
+    min-height: calc(100vh - 64px);
+    background: #101319;
+    color: #e1e2ea;
+    margin-top: 64px;
+    position: relative;
+  }
+  
+  @media (max-width: 1024px) {
+    .classroom-wrapper { flex-direction: column; }
+  }
+
+  /* ── Sidebar (Course Pathway) ── */
+  .c-sidebar {
+    width: 380px;
+    flex-shrink: 0;
+    background: #191c22;
+    border-right: 1px solid rgba(89,65,60,0.15);
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 64px);
+    position: sticky;
+    top: 64px;
+    z-index: 20;
+  }
+  @media (max-width: 1024px) {
+    .c-sidebar { width: 100%; height: auto; position: relative; top: 0; border-right: none; border-bottom: 1px solid rgba(89,65,60,0.15); }
+  }
+
+  .c-sidebar-header {
+    padding: 24px;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+  }
+  
+  .c-module-list {
+    flex: 1;
+    overflow-y: auto;
+  }
+  .c-module-list::-webkit-scrollbar { width: 6px; }
+  .c-module-list::-webkit-scrollbar-track { background: transparent; }
+  .c-module-list::-webkit-scrollbar-thumb { background: rgba(89,65,60,0.3); border-radius: 6px; }
+
+  /* Module block */
+  .c-module {
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+  }
+  .c-module-header {
+    padding: 16px 24px;
+    background: rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .c-module-header:hover { background: rgba(255,107,74,0.05); }
+
+  .c-module-content {
+    background: #191c22;
+  }
+
+  /* Item rows */
+  .c-item {
+    display: block;
+    padding: 12px 24px 12px 42px;
+    text-decoration: none;
+    color: rgba(225,191,184,0.7);
+    transition: all 0.2s;
+    position: relative;
+  }
+  .c-item:hover {
+    background: rgba(255,255,255,0.02);
+    color: #e1e2ea;
+  }
+  .c-item.active {
+    background: rgba(255,107,74,0.1);
+    color: #e1e2ea;
+  }
+  .c-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: #ff6b4a;
+  }
+  
+  .c-item-icon {
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    font-size: 16px;
+  }
+
+  /* ── Main Engine ── */
+  .c-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+    background: #101319;
+  }
+  
+  /* Video Area */
+  .c-video-area {
+    background: #000;
+    width: 100%;
+    position: relative;
+    padding-top: 56.25%; /* 16:9 aspect ratio */
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+  }
+  .c-video-area iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+  .c-video-no-url {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(225,191,184,0.35);
+    gap: 12px;
+  }
+
+  /* Assignment / Placeholder Area */
+  .c-content-area {
+    padding: 40px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .c-btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    background: linear-gradient(135deg,#ffb4a3,#ff6b4a);
+    border: none;
+    color: #3d0600;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: filter 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .c-btn:hover { filter: brightness(1.08); }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="classroom-wrapper">
+
+  <!-- ── SIDEBAR ── -->
+  <div class="c-sidebar">
+    <div class="c-sidebar-header">
+      <a href="{% url 'courses:course_detail' course.pk %}" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#ff6b4a;text-decoration:none;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.05em;">
+        <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span> Course Overview
+      </a>
+      <h2 style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:#e1e2ea;line-height:1.2;">{{ course.title }}</h2>
+      <p style="font-size:11px;color:rgba(225,191,184,0.4);margin-top:6px;">By {{ course.instructor.username }}</p>
+      
+      <!-- Quick Actions / Next Goal -->
+    </div>
+
+    <div class="c-module-list">
+
+      <!-- Instructor Preview Notice -->
+      {% if is_instructor_view %}
+      <div style="padding:12px 16px;background:rgba(251,191,36,0.08);border-bottom:1px solid rgba(251,191,36,0.15);display:flex;align-items:center;gap:8px;">
+        <span class="material-symbols-outlined" style="font-size:16px;color:#fbbf24;">visibility</span>
+        <div style="font-size:11px;font-weight:700;color:#fbbf24;">Instructor Preview Mode</div>
+      </div>
+      {% endif %}
+      {% for module in course.modules.all %}
+      <div class="c-module">
+        <div class="c-module-header">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#e1e2ea;">Section {{ forloop.counter }}: {{ module.title }}</div>
+            <div style="font-size:11px;color:rgba(225,191,184,0.4);margin-top:2px;">
+              {{ module.video_lectures.count }} lectures • 
+              {{ module.exams.count }} exams • 
+              {{ module.assignments.count }} assignments
+            </div>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:18px;color:#e1e2ea;">expand_more</span>
+        </div>
+
+        <div class="c-module-content">
+          <!-- Videos -->
+          {% for video in module.video_lectures.all %}
+            <a href="?video={{ video.id }}" class="c-item {% if active_video.id == video.id %}active{% endif %}">
+              {% if video.videoprogress_set.first.is_completed %}
+                <span class="material-symbols-outlined c-item-icon" style="color:#38d6a3;">check_circle</span>
+              {% else %}
+                <span class="material-symbols-outlined c-item-icon" style="color:rgba(225,191,184,0.3);">play_circle</span>
+              {% endif %}
+              <div style="flex:1;">
+                <div style="font-size:13px;line-height:1.4;">{{ video.title }}</div>
+              </div>
+            </a>
+          {% endfor %}
+
+          <!-- Exams (Locked until videos completed) -->
+          {% for exam in module.exams.all %}
+            {% if is_fully_watched %}
+              <a href="?exam={{ exam.id }}" class="c-item {% if active_exam == exam %}active{% endif %}" style="border-top:1px solid rgba(89,65,60,0.08);">
+                {% if exam.id in passed_exam_ids %}
+                  <span class="material-symbols-outlined c-item-icon" style="color:#38d6a3;font-size:16px;">quiz</span>
+                {% elif exam.id in taken_exam_ids %}
+                  <span class="material-symbols-outlined c-item-icon" style="color:#ff4b4b;font-size:16px;">quiz</span>
+                {% else %}
+                  <span class="material-symbols-outlined c-item-icon" style="color:#ffb4a3;font-size:16px;">quiz</span>
+                {% endif %}
+                <div style="font-size:13px;line-height:1.4;">{{ exam.title }}</div>
+              </a>
+            {% else %}
+              <div class="c-item" style="border-top:1px solid rgba(89,65,60,0.08); opacity: 0.5; cursor: not-allowed;">
+                <span class="material-symbols-outlined c-item-icon" style="color:rgba(225,191,184,0.3);font-size:16px;">lock</span>
+                <div style="font-size:13px;line-height:1.4;">{{ exam.title }}</div>
+              </div>
+            {% endif %}
+          {% endfor %}
+
+          <!-- Assignments (Locked until exams passed) -->
+          {% for assignment in module.assignments.all %}
+            {% if all_exams_passed %}
+              <a href="?assignment={{ assignment.id }}" class="c-item {% if active_assignment.id == assignment.id %}active{% endif %}" style="border-top:1px solid rgba(89,65,60,0.08);">
+                <span class="material-symbols-outlined c-item-icon" style="color:rgba(225,191,184,0.3);font-size:14px;top:13px;">description</span>
+                <div style="font-size:13px;line-height:1.4;">{{ assignment.title }}</div>
+              </a>
+            {% else %}
+              <div class="c-item" style="border-top:1px solid rgba(89,65,60,0.08); opacity: 0.5; cursor: not-allowed;">
+                <span class="material-symbols-outlined c-item-icon" style="color:rgba(225,191,184,0.3);font-size:14px;top:13px;">lock</span>
+                <div style="font-size:13px;line-height:1.4;">{{ assignment.title }}</div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Subtitles/Course Topics (if any exist) -->
+      {% if course.subtitles.all %}
+      <div class="c-module">
+        <div class="c-module-header">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:hsl(233, 18%, 90%);">Course Topics</div>
+            <div style="font-size:11px;color:rgba(225,191,184,0.4);margin-top:2px;">
+              <span style="font-family:'Outfit',sans-serif;font-weight:800;color:{% if completed_subtitle_ids|length == course.subtitles.count %}#38d6a3{% else %}#ff6b4a{% endif %};">{{ completed_subtitle_ids|length }}/{{ course.subtitles.count }}</span> completed
+            </div>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:18px;color:#e1e2ea;">expand_more</span>
+        </div>
+
+        <div class="c-module-content">
+          {% for subtitle in course.subtitles.all %}
+            <a href="?subtitle={{ subtitle.id }}" class="c-item {% if active_subtitle.id == subtitle.id %}active{% endif %}">
+              {% if subtitle.id in completed_subtitle_ids %}
+                <span class="material-symbols-outlined c-item-icon" style="color:#38d6a3;">check_circle</span>
+              {% else %}
+                <span class="material-symbols-outlined c-item-icon" style="color:rgba(225,191,184,0.3);">play_circle</span>
+              {% endif %}
+              <div style="flex:1;">
+                <div style="font-size:13px;line-height:1.4;">{{ subtitle.title }}</div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Course Level Exams -->
+      {% if course_level_exams %}
+      <div class="c-module" id="exams-section">
+        <div class="c-module-header">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#e1e2ea;">Course Examinations</div>
+            <div style="font-size:11px;color:rgba(225,191,184,0.4);margin-top:2px;">{{ course_level_exams.count }} exams</div>
+          </div>
+          <span class="material-symbols-outlined" style="font-size:18px;color:#e1e2ea;">expand_more</span>
+        </div>
+
+        <div class="c-module-content">
+          {% for exam in course_level_exams %}
+            {% if is_fully_watched %}
+              <a href="?exam={{ exam.id }}" class="c-item {% if active_exam == exam %}active{% endif %}" style="border-top:1px solid rgba(89,65,60,0.08);">
+                {% if exam.id in passed_exam_ids %}
+                  <span class="material-symbols-outlined c-item-icon" style="color:#38d6a3;font-size:16px;">quiz</span>
+                {% elif exam.id in taken_exam_ids %}
+                  <span class="material-symbols-outlined c-item-icon" style="color:#ff4b4b;font-size:16px;">quiz</span>
+                {% else %}
+                  <span class="material-symbols-outlined c-item-icon" style="color:#ffb4a3;font-size:16px;">quiz</span>
+                {% endif %}
+                <div style="font-size:13px;line-height:1.4;">{{ exam.title }}</div>
+              </a>
+            {% else %}
+              <div class="c-item" style="border-top:1px solid rgba(89,65,60,0.08); opacity: 0.5; cursor: not-allowed;">
+                <span class="material-symbols-outlined c-item-icon" style="color:rgba(225,191,184,0.3);font-size:16px;">lock</span>
+                <div style="font-size:13px;line-height:1.4;">{{ exam.title }}</div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ── Progress Journey ── -->
+      <div style="padding:20px 24px;border-top:1px solid rgba(89,65,60,0.15);">
+        <h3 style="font-size:10px;font-weight:700;color:rgba(225,191,184,0.4);text-transform:uppercase;letter-spacing:0.12em;margin:0 0 16px;">Your Progress Journey</h3>
+
+        <!-- Step 1: Videos -->
+        <div style="display:flex;gap:12px;margin-bottom:14px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+            <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+              {% if is_fully_watched %}background:rgba(56,214,163,0.2);border:2px solid #38d6a3;
+              {% elif total_videos > 0 %}background:rgba(255,107,74,0.12);border:2px solid rgba(255,107,74,0.3);
+              {% else %}background:rgba(89,65,60,0.15);border:2px solid rgba(89,65,60,0.2);{% endif %}">
+              <span class="material-symbols-outlined" style="font-size:14px;color:{% if is_fully_watched %}#38d6a3{% elif total_videos > 0 %}#ff6b4a{% else %}rgba(225,191,184,0.25){% endif %};">{% if is_fully_watched %}check{% elif total_videos > 0 %}play_arrow{% else %}videocam_off{% endif %}</span>
+            </div>
+            <div style="width:1px;height:30px;background:{% if is_fully_watched %}rgba(56,214,163,0.3){% else %}rgba(89,65,60,0.2){% endif %};"></div>
+          </div>
+          <div style="flex:1;padding-top:4px;">
+            <div style="font-size:12px;font-weight:700;color:{% if is_fully_watched %}#38d6a3{% elif total_videos > 0 %}#e1e2ea{% else %}rgba(225,191,184,0.4){% endif %};">Watch All Videos</div>
+            <div style="font-size:11px;color:rgba(225,191,184,0.45);margin-top:2px;">
+              {% if total_videos > 0 %}
+                <span style="font-family:'Outfit',sans-serif;font-weight:800;font-size:13px;color:{% if is_fully_watched %}#38d6a3{% else %}#ff6b4a{% endif %};">{{ completed_videos }}/{{ total_videos }}</span>
+                {% if is_fully_watched %} <span style="color:#38d6a3;">✓ All completed</span>{% endif %}
+              {% else %}
+                <span style="color:rgba(225,191,184,0.3);">No videos added yet</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: MCQ Exam -->
+        <div style="display:flex;gap:12px;margin-bottom:14px;">
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+              {% if not is_fully_watched or total_videos == 0 %}background:rgba(89,65,60,0.15);border:2px solid rgba(89,65,60,0.2);
+              {% elif all_exams_passed %}background:rgba(56,214,163,0.2);border:2px solid #38d6a3;
+              {% elif total_exams == 0 %}background:rgba(89,65,60,0.15);border:2px solid rgba(89,65,60,0.2);
+              {% else %}background:rgba(255,107,74,0.12);border:2px solid rgba(255,107,74,0.3);{% endif %}">
+              <span class="material-symbols-outlined" style="font-size:14px;color:{% if all_exams_passed %}#38d6a3{% elif is_fully_watched and total_exams > 0 %}#ff6b4a{% else %}rgba(225,191,184,0.25){% endif %};">{% if all_exams_passed %}check{% elif is_fully_watched and total_exams > 0 %}quiz{% else %}lock{% endif %}</span>
+            </div>
+            <div style="width:1px;height:30px;background:{% if all_exams_passed %}rgba(56,214,163,0.3){% else %}rgba(89,65,60,0.2){% endif %};"></div>
+          </div>
+          <div style="flex:1;padding-top:4px;">
+            <div style="font-size:12px;font-weight:700;color:{% if all_exams_passed %}#38d6a3{% elif is_fully_watched and total_exams > 0 %}#e1e2ea{% else %}rgba(225,191,184,0.25){% endif %};">
+              MCQ Examination
+            </div>
+            {% if all_exams_passed %}
+              <div style="font-size:11px;color:rgba(225,191,184,0.45);margin-top:2px;">
+                <span style="font-family:'Outfit',sans-serif;font-weight:800;font-size:13px;color:#38d6a3;">{{ passed_exams_count }}/{{ total_exams }}</span> passed &#10003;
+              </div>
+            {% elif is_fully_watched and total_exams > 0 %}
+              <div style="font-size:11px;color:rgba(225,191,184,0.45);margin-top:2px;">
+                <span style="font-family:'Outfit',sans-serif;font-weight:800;font-size:13px;color:#ff6b4a;">{{ passed_exams_count }}/{{ total_exams }}</span> passed
+                {% if pending_exams %}
+                  <br><a href="?exam={{ pending_exams.0.id }}" style="color:#ff6b4a;font-weight:700;text-decoration:underline;">&#8594; Take Exam: {{ pending_exams.0.title }}</a>
+                {% endif %}
+              </div>
+            {% elif is_fully_watched and total_exams == 0 %}
+              <div style="font-size:11px;color:rgba(225,191,184,0.3);margin-top:2px;">No exams added by instructor yet</div>
+            {% else %}
+              <div style="font-size:11px;color:rgba(225,191,184,0.25);margin-top:2px;">
+                {% if total_videos == 0 %}Add videos first{% else %}Complete all videos to unlock{% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Step 3: Assignment -->
+        <div style="display:flex;gap:12px;margin-bottom:14px;">
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+              {% if not all_exams_passed %}background:rgba(89,65,60,0.15);border:2px solid rgba(89,65,60,0.2);
+              {% elif all_assignments_approved %}background:rgba(56,214,163,0.2);border:2px solid #38d6a3;
+              {% else %}background:rgba(255,107,74,0.12);border:2px solid rgba(255,107,74,0.3);{% endif %}">
+              <span class="material-symbols-outlined" style="font-size:14px;color:{% if not all_exams_passed %}rgba(225,191,184,0.25){% elif all_assignments_approved %}#38d6a3{% else %}#ff6b4a{% endif %};">{% if not all_exams_passed %}lock{% elif all_assignments_approved %}check{% else %}assignment{% endif %}</span>
+            </div>
+            <div style="width:1px;height:30px;background:{% if all_assignments_approved %}rgba(56,214,163,0.3){% else %}rgba(89,65,60,0.2){% endif %};"></div>
+          </div>
+          <div style="flex:1;padding-top:4px;">
+            <div style="font-size:12px;font-weight:700;color:{% if not all_exams_passed %}rgba(225,191,184,0.25){% elif all_assignments_approved %}#38d6a3{% else %}#e1e2ea{% endif %};">
+              Submit Assignment
+            </div>
+            {% if all_exams_passed and all_assignments_approved %}
+              <div style="font-size:11px;color:rgba(225,191,184,0.45);margin-top:2px;">
+                {% if total_assignments > 0 %}
+                  All approved ✓
+                {% else %}
+                  No assignments required
+                {% endif %}
+              </div>
+            {% elif all_exams_passed %}
+              <div style="font-size:11px;color:rgba(225,191,184,0.45);margin-top:2px;">
+                Submission pending
+                {% if pending_assignments %}
+                  <br><a href="?assignment={{ pending_assignments.0.id }}" style="color:#ff6b4a;font-weight:700;text-decoration:underline;">Submit Assignment</a>
+                {% endif %}
+              </div>
+            {% else %}
+              <div style="font-size:11px;color:rgba(225,191,184,0.25);margin-top:2px;">
+                {% if total_assignments == 0 %}
+                  No assignments available
+                {% else %}
+                  Pass exams first
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Step 4: Certificate -->
+        <div style="display:flex;gap:12px;margin-bottom:20px;">
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+              {% if cert_request.status == 'approved' %}background:rgba(56,214,163,0.2);border:2px solid #38d6a3;
+              {% elif cert_eligible %}background:rgba(251,191,36,0.15);border:2px solid rgba(251,191,36,0.4);
+              {% else %}background:rgba(89,65,60,0.15);border:2px solid rgba(89,65,60,0.2);{% endif %}">
+              <span class="material-symbols-outlined" style="font-size:14px;color:{% if cert_request.status == 'approved' %}#38d6a3{% elif cert_eligible %}#fbbf24{% else %}rgba(225,191,184,0.25){% endif %};">{% if not cert_eligible %}lock{% else %}workspace_premium{% endif %}</span>
+            </div>
+          </div>
+          <div style="flex:1;padding-top:4px;">
+            <div style="font-size:12px;font-weight:700;color:{% if not cert_eligible %}rgba(225,191,184,0.25){% elif cert_request.status == 'approved' %}#38d6a3{% else %}#e1e2ea{% endif %};">Certificate</div>
+            {% if cert_request %}
+              <div style="font-size:11px;margin-top:2px;
+                {% if cert_request.status == 'approved' %}color:#38d6a3;{% elif cert_request.status == 'rejected' %}color:#ff4b4b;{% else %}color:#fbbf24;{% endif %}">
+                {% if cert_request.status == 'approved' %}✓ Approved!{% elif cert_request.status == 'rejected' %}✗ Rejected{% else %}⏳ Awaiting approval{% endif %}
+              </div>
+            {% elif cert_eligible %}
+              <div style="font-size:11px;color:rgba(225,191,184,0.45);margin-top:2px;">Ready to request!</div>
+            {% else %}
+              <div style="font-size:11px;color:rgba(225,191,184,0.25);margin-top:2px;">Get requirements completed</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Action buttons at bottom -->
+        {% if cert_request.status == 'approved' %}
+          <a href="{% url 'courses:certificate_view' cert_request.pk %}" class="c-btn" style="width:100%;background:linear-gradient(135deg,#38d6a3,#059669);color:white;">
+            <span class="material-symbols-outlined" style="font-size:18px;">download</span>
+            Download Certificate
+          </a>
+        {% elif cert_request %}
+          <div style="background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);border-radius:8px;padding:10px 14px;font-size:11px;color:#fbbf24;text-align:center;">
+            ⏳ Certificate request is pending instructor approval
+            {% if cert_request.instructor_remarks %}<br><em style="opacity:0.7;">"{{ cert_request.instructor_remarks }}"</em>{% endif %}
+          </div>
+        {% elif cert_eligible %}
+          <a href="{% url 'courses:request_certificate' course.pk %}" class="c-btn" style="width:100%;background:linear-gradient(135deg,#38d6a3,#059669);color:white;">
+            <span class="material-symbols-outlined" style="font-size:18px;">emoji_events</span>
+            Request Certificate
+          </a>
+        {% endif %}
+
+        <!-- Report Course -->
+        <div style="margin-top:16px; padding-top:16px; border-top:1px solid rgba(89,65,60,0.12); text-align:center;">
+          <button onclick="document.getElementById('classroom-report-modal').style.display='flex'" style="background:none;border:none;cursor:pointer;font-size:11px;color:rgba(225,191,184,0.3);display:inline-flex;align-items:center;gap:5px;transition:color 0.2s;" onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='rgba(225,191,184,0.3)'">
+            <span class="material-symbols-outlined" style="font-size:14px;">flag</span> Report this course
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN CONTENT ── -->
+  <div class="c-main">
+    {% if active_video %}
+      <div class="c-video-area">
+        {% if active_video.youtube_embed_url %}
+          <iframe
+            id="ytPlayer"
+            src="{{ active_video.youtube_embed_url }}?enablejsapi=1&rel=0&modestbranding=1"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+        {% else %}
+          <div class="c-video-no-url">
+            <span class="material-symbols-outlined" style="font-size:48px;">youtube_activity</span>
+            <p style="font-size:14px;">No YouTube URL assigned to this lecture.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div style="padding:32px 40px;max-width:1100px;margin:0 auto;width:100%;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:24px;">
+          <div>
+            <div id="completionStatus" style="margin-bottom:8px;">
+               {% if is_instructor_view %}
+                 <span style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#fbbf24;background:rgba(251,191,36,0.1);padding:4px 10px;border-radius:4px;border:1px solid rgba(251,191,36,0.3);">Instructor Preview</span>
+               {% elif progress.is_completed %}
+                 <span style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#38d6a3;background:rgba(56,214,163,0.1);padding:4px 10px;border-radius:4px;border:1px solid rgba(56,214,163,0.3);">&#10003; Completed</span>
+               {% else %}
+                 <span style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#fbbf24;background:rgba(251,191,36,0.1);padding:4px 10px;border-radius:4px;border:1px solid rgba(251,191,36,0.3);">In Progress</span>
+               {% endif %}
+            </div>
+            <h2 style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;color:#e1e2ea;margin:0 0 6px;">{{ active_video.title }}</h2>
+            <p style="font-size:13px;color:rgba(225,191,184,0.5);">Module: {{ active_video.module.title }}</p>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:12px;">
+            <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;">
+              <a href="{{ active_video.youtube_url }}" target="_blank" class="c-btn" style="background:rgba(255,107,74,0.1);border:1px solid rgba(255,107,74,0.3);color:#ffb4a3;">
+                <span class="material-symbols-outlined" style="font-size:18px;">open_in_new</span>
+                Watch on YouTube
+              </a>
+              {% if not is_instructor_view and not progress.is_completed %}
+              <button id="markCompleteBtn" onclick="markVideoComplete()" class="c-btn">
+                <span class="material-symbols-outlined" style="font-size:18px;">check_circle</span>
+                Mark as Complete
+              </button>
+              {% endif %}
+            </div>
+
+            {% if active_video.module.study_materials.all %}
+            <div style="background:#191c22;border:1px solid rgba(89,65,60,0.2);border-radius:12px;padding:16px 20px;min-width:260px;">
+              <h4 style="font-size:11px;font-weight:700;color:rgba(225,191,184,0.4);text-transform:uppercase;letter-spacing:0.05em;margin:0 0 12px;">Related Downloads</h4>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                {% for material in active_video.module.study_materials.all %}
+                  <a href="{{ material.file.url }}" target="_blank" style="display:flex;align-items:center;gap:8px;font-size:13px;color:#ffb4a3;text-decoration:none;padding:8px;border-radius:6px;background:rgba(255,255,255,0.02);transition:background 0.2s;" onmouseover="this.style.background='rgba(255,107,74,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.02)'">
+                    <span class="material-symbols-outlined" style="font-size:16px;">download</span> {{ material.title }}
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <script>
+        function markVideoComplete() {
+          const btn = document.getElementById('markCompleteBtn');
+          if (btn) {
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+          }
+          fetch('{% url "courses:video_progress_update" active_video.id %}', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+          }).then(response => response.json())
+          .then(data => {
+            if (data.status === 'success') {
+              document.getElementById('completionStatus').innerHTML = '<span style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#38d6a3;background:rgba(56,214,163,0.1);padding:4px 10px;border-radius:4px;border:1px solid rgba(56,214,163,0.3);display:inline-flex;align-items:center;gap:4px;"><span class="material-symbols-outlined" style="font-size:14px;">check_circle</span> Completed</span>';
+              if (btn) btn.style.display = 'none';
+              setTimeout(() => window.location.reload(), 800);
+            }
+          });
+        }
+
+        // YouTube IFrame Player API integration for automatic progression
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+          player = new YT.Player('ytPlayer', {
+            events: {
+              'onStateChange': onPlayerStateChange
+            }
+          });
+        }
+
+        function onPlayerStateChange(event) {
+          // YT.PlayerState.ENDED is 0
+          if (event.data === 0) {
+            console.log("Video ended. Automatically marking as complete.");
+            markVideoComplete();
+          }
+        }
+      </script>
+
+    {% elif active_subtitle %}
+      <div class="c-video-area">
+        {% if active_subtitle.youtube_embed_url %}
+          <iframe
+            id="ytPlayerSubtitle"
+            src="{{ active_subtitle.youtube_embed_url }}?enablejsapi=1&rel=0&modestbranding=1"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+        {% else %}
+          <div class="c-video-no-url">
+            <span class="material-symbols-outlined" style="font-size:48px;">youtube_activity</span>
+            <p style="font-size:14px;">No YouTube URL assigned to this subtopic.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div style="padding:32px 40px;max-width:1100px;margin:0 auto;width:100%;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:24px;">
+          <div>
+            <div id="subtitleCompletionStatus" style="margin-bottom:8px;">
+              {% if is_instructor_view %}
+                <span style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#fbbf24;background:rgba(251,191,36,0.1);padding:4px 10px;border-radius:4px;border:1px solid rgba(251,191,36,0.3);">Instructor Preview</span>
+              {% elif subtitle_progress.is_completed %}
+                <span style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#38d6a3;background:rgba(56,214,163,0.1);padding:4px 10px;border-radius:4px;border:1px solid rgba(56,214,163,0.3);">&#10003; Completed</span>
+              {% else %}
+                <span style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#fbbf24;background:rgba(251,191,36,0.1);padding:4px 10px;border-radius:4px;border:1px solid rgba(251,191,36,0.3);">In Progress</span>
+              {% endif %}
+            </div>
+            <h2 style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;color:#e1e2ea;margin:0 0 6px;">{{ active_subtitle.title }}</h2>
+            <p style="font-size:13px;color:rgba(225,191,184,0.5);">Course Topic · {{ course.title }}</p>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:12px;">
+            <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;">
+              <a href="{{ active_subtitle.youtube_url }}" target="_blank" class="c-btn" style="background:rgba(255,107,74,0.1);border:1px solid rgba(255,107,74,0.3);color:#ffb4a3;">
+                <span class="material-symbols-outlined" style="font-size:18px;">open_in_new</span>
+                Watch on YouTube
+              </a>
+              {% if not is_instructor_view and not subtitle_progress.is_completed %}
+              <button id="markSubtitleCompleteBtn" onclick="markSubtitleComplete()" class="c-btn">
+                <span class="material-symbols-outlined" style="font-size:18px;">check_circle</span>
+                Mark as Complete
+              </button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        function markSubtitleComplete() {
+          const btn = document.getElementById('markSubtitleCompleteBtn');
+          if (btn) {
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+          }
+          fetch('{% url "courses:subtitle_progress_update" active_subtitle.id %}', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+          }).then(response => response.json())
+          .then(data => {
+            if (data.status === 'success') {
+              document.getElementById('subtitleCompletionStatus').innerHTML = '<span style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#38d6a3;background:rgba(56,214,163,0.1);padding:4px 10px;border-radius:4px;border:1px solid rgba(56,214,163,0.3);display:inline-flex;align-items:center;gap:4px;"><span class="material-symbols-outlined" style="font-size:14px;">check_circle</span> Completed</span>';
+              if (btn) btn.style.display = 'none';
+              setTimeout(() => window.location.reload(), 800);
+            }
+          });
+        }
+
+        // YouTube IFrame Player API for subtitle auto-completion
+        var stag = document.createElement('script');
+        stag.src = "https://www.youtube.com/iframe_api";
+        var sfirstTag = document.getElementsByTagName('script')[0];
+        sfirstTag.parentNode.insertBefore(stag, sfirstTag);
+
+        var subtitlePlayer;
+        function onYouTubeIframeAPIReady() {
+          subtitlePlayer = new YT.Player('ytPlayerSubtitle', {
+            events: { 'onStateChange': onSubtitleStateChange }
+          });
+        }
+        function onSubtitleStateChange(event) {
+          if (event.data === 0) {
+            console.log("Subtitle video ended. Auto-marking as complete.");
+            markSubtitleComplete();
+          }
+        }
+      </script>
+
+    {% elif active_assignment %}
+      <div class="c-content-area">
+        <!-- ── Assignment Info Card ── -->
+        <div style="background:#191c22;border:1px solid rgba(89,65,60,0.2);border-radius:16px;padding:40px;margin-bottom:24px;">
+          <span style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#ffb4a3;display:block;margin-bottom:8px;">Assignment</span>
+          <h2 style="font-family:'Outfit',sans-serif;font-size:32px;font-weight:800;color:#e1e2ea;margin:0 0 20px;letter-spacing:-0.02em;">{{ active_assignment.title }}</h2>
+          <div style="font-size:14px;color:rgba(225,191,184,0.7);line-height:1.7;">
+            {{ active_assignment.description|linebreaks }}
+          </div>
+        </div>
+
+        {% if not submission or submission.status == 'rejected' %}
+        <!-- ── Assignment Questions ── -->
+        {% if rubric_questions %}
+        <div style="background:#191c22;border:1px solid rgba(255,180,163,0.15);border-radius:16px;padding:32px;margin-bottom:24px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,180,163,0.15);display:flex;align-items:center;justify-content:center;">
+              <span class="material-symbols-outlined" style="color:#ffb4a3;font-size:20px;">quiz</span>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#ffb4a3;">Assignment Questions</div>
+              <div style="font-size:12px;color:rgba(225,191,184,0.5);margin-top:2px;">Answer all {{ rubric_questions|length }} questions in your PDF submission</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            {% for q in rubric_questions %}
+            <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(89,65,60,0.2);border-radius:12px;padding:20px;display:flex;gap:16px;">
+              <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,rgba(255,107,74,0.3),rgba(255,75,75,0.15));display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;color:#ffb4a3;">
+                {{ q.question_no }}
+              </div>
+              <div style="flex:1;">
+                <p style="font-size:14px;color:#e1e2ea;line-height:1.6;margin:0 0 10px;">{{ q.question }}</p>
+                <span style="font-size:10px;font-weight:700;color:rgba(255,180,163,0.5);background:rgba(255,107,74,0.08);border:1px solid rgba(255,107,74,0.15);border-radius:4px;padding:2px 8px;">{{ q.max_marks }} marks</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- ── PDF Formatting Guide ── -->
+        <div style="background:rgba(56,214,163,0.05);border:1px solid rgba(56,214,163,0.2);border-radius:16px;padding:24px;margin-bottom:24px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+            <span class="material-symbols-outlined" style="color:#38d6a3;font-size:20px;">info</span>
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#38d6a3;">How to Format Your PDF</div>
+          </div>
+          <p style="font-size:13px;color:rgba(225,191,184,0.7);line-height:1.7;margin:0 0 14px;">
+            The AI evaluator automatically reads your PDF. For it to correctly detect and grade your answers, each question and answer must follow this exact format:
+          </p>
+          <div style="background:#0f1117;border:1px solid rgba(56,214,163,0.15);border-radius:10px;padding:18px;font-family:'Courier New',monospace;font-size:13px;color:#38d6a3;line-height:2;">
+            Q1: [Paste or write the question text here]<br>
+            Answer: [Your complete answer here]<br>
+            <br>
+            Q2: [Paste or write the question text here]<br>
+            Answer: [Your complete answer here]<br>
+            <span style="color:rgba(56,214,163,0.4);">... and so on for all {{ rubric_questions|length }} questions</span>
+          </div>
+          <ul style="margin:14px 0 0;padding:0 0 0 18px;font-size:12px;color:rgba(225,191,184,0.55);line-height:2;">
+            <li>Start each question with <strong style="color:#38d6a3;">Q</strong> followed by its number (e.g. Q1, Q2).</li>
+            <li>Write <strong style="color:#38d6a3;">Answer:</strong> on the same or next line, followed by your response.</li>
+            <li>Do not skip questions — unanswered questions receive 0 marks.</li>
+            <li>Save the document as a <strong style="color:#38d6a3;">.pdf</strong> file before uploading.</li>
+          </ul>
+        </div>
+        {% endif %}
+
+        <!-- ── Submission / Results Panel ── -->
+        <div style="background:#151820;border:1px dashed rgba(255,107,74,0.3);border-radius:16px;padding:40px;">
+          {% if submission %}
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+              <h3 style="font-size:16px;font-weight:700;color:#e1e2ea;margin:0;">Your Submission</h3>
+              <span style="font-size:11px;color:rgba(225,191,184,0.4);">Status: <strong style="color:#ffb4a3; text-transform:uppercase;">{{ submission.get_status_display }}</strong></span>
+            </div>
+            
+            <div style="display:flex;align-items:center;gap:16px;padding:16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;margin-bottom:24px;">
+              <div style="width:40px;height:40px;background:#ff4b4b;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                <span class="material-symbols-outlined" style="color:white;">picture_as_pdf</span>
+              </div>
+              <div style="flex:1;">
+                <h5 style="font-size:14px;font-weight:700;color:white;margin:0 0 4px;">{{ submission.file.name|truncatechars:30 }}</h5>
+                <p style="font-size:11px;color:rgba(225,191,184,0.6);margin:0;">Submitted Successfully · {{ submission.submitted_at|date:"M d, Y H:i" }}</p>
+              </div>
+              <a href="{{ submission.file.url }}" target="_blank" style="padding:8px 16px;background:rgba(255,255,255,0.1);border-radius:6px;font-size:12px;font-weight:700;color:white;text-decoration:none;">View PDF</a>
+            </div>
+
+            {% if submission.status == 'approved' %}
+              <div style="background:rgba(56,214,163,0.1);border:1px solid rgba(56,214,163,0.2);border-radius:12px;padding:24px;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                  <span class="material-symbols-outlined" style="color:#38d6a3;font-size:20px;">verified</span>
+                  <div style="font-size:11px;font-weight:800;color:#38d6a3;text-transform:uppercase;letter-spacing:0.1em;">Evaluation: Approved</div>
+                </div>
+                <div style="font-family:'Outfit',sans-serif;font-size:40px;font-weight:800;color:#38d6a3;margin-bottom:4px;">{{ submission.grade }}<span style="font-size:20px;opacity:0.6;">/100</span></div>
+                <div style="font-size:11px;color:rgba(56,214,163,0.6);margin-bottom:20px;">AI Auto-Evaluation Score</div>
+                <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:18px;">
+                  <div style="font-size:11px;font-weight:700;color:rgba(225,191,184,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">Evaluation Report</div>
+                  <div style="font-size:13px;color:rgba(225,191,184,0.8);line-height:1.8;font-family:'Courier New',monospace;white-space:pre-wrap;">{{ submission.feedback }}</div>
+                </div>
+              </div>
+            {% elif submission.status == 'rejected' %}
+              <div style="background:rgba(255,75,75,0.1);border:1px solid rgba(255,75,75,0.2);border-radius:12px;padding:24px;margin-bottom:24px;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                  <span class="material-symbols-outlined" style="color:#ff4b4b;font-size:20px;">cancel</span>
+                  <div style="font-size:11px;font-weight:800;color:#ff4b4b;text-transform:uppercase;letter-spacing:0.1em;">Evaluation: Rejected</div>
+                </div>
+                {% if submission.grade is not None %}
+                  <div style="font-family:'Outfit',sans-serif;font-size:40px;font-weight:800;color:#ff4b4b;margin-bottom:4px;">{{ submission.grade }}<span style="font-size:20px;opacity:0.6;">/100</span></div>
+                  <div style="font-size:11px;color:rgba(255,75,75,0.6);margin-bottom:20px;">Score below passing threshold (50%)</div>
+                {% endif %}
+                {% if submission.feedback %}
+                <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:18px;">
+                  <div style="font-size:11px;font-weight:700;color:rgba(225,191,184,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">Evaluation Report</div>
+                  <div style="font-size:13px;color:rgba(225,191,184,0.8);line-height:1.8;font-family:'Courier New',monospace;white-space:pre-wrap;">{{ submission.feedback }}</div>
+                </div>
+                {% endif %}
+              </div>
+
+              <div style="margin-top:8px;padding-top:24px;border-top:1px dashed rgba(255,255,255,0.1);">
+                <h4 style="font-size:14px;font-weight:700;color:#e1e2ea;margin:0 0 8px;">Resubmit Your Assignment</h4>
+                <p style="font-size:12px;color:rgba(225,191,184,0.5);margin:0 0 16px;">Review the questions and formatting guide above, then upload an improved PDF below.</p>
+                <form action="{% url 'courses:assignment_submit' active_assignment.id %}" method="post" enctype="multipart/form-data">
+                  {% csrf_token %}
+                  <div style="margin-bottom:20px;">
+                    <div style="background:rgba(0,0,0,0.2);border:1px solid rgba(89,65,60,0.3);padding:16px;border-radius:8px;">
+                       {{ submission_form.file }}
+                     </div>
+                  </div>
+                  <button type="submit" class="c-btn" style="background:linear-gradient(135deg, #ffb4a3, #ff4b4b); color:#3d0600;">
+                    <span class="material-symbols-outlined" style="font-size:18px;">upload_file</span>
+                    Upload New Submission
+                  </button>
+                </form>
+              </div>
+            {% else %}
+              <!-- Pending Review state -->
+              <div style="display:flex;align-items:center;gap:12px;padding:16px;background:rgba(255,107,74,0.08);border:1px solid rgba(255,107,74,0.2);border-radius:8px;margin-bottom:16px;">
+                <span class="material-symbols-outlined" style="color:#ffb4a3;">hourglass_top</span>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:#ffb4a3;">Submission Under Review</div>
+                  <div style="font-size:11px;color:rgba(225,191,184,0.5);margin-top:2px;">The instructor will finalize your grade shortly.</div>
+                </div>
+              </div>
+              {% if submission.feedback %}
+                <div style="background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2);border-radius:12px;padding:24px;">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                    <span class="material-symbols-outlined" style="color:#fbbf24;font-size:18px;">auto_awesome</span>
+                    <div style="font-size:11px;font-weight:800;color:#fbbf24;text-transform:uppercase;letter-spacing:0.1em;">AI Auto-Evaluation Result (Pending Final Review)</div>
+                  </div>
+                  {% if submission.grade is not None %}
+                    <div style="font-family:'Outfit',sans-serif;font-size:40px;font-weight:800;color:#fbbf24;margin-bottom:4px;">{{ submission.grade }}<span style="font-size:20px;opacity:0.6;">/100</span></div>
+                    <div style="font-size:11px;color:rgba(251,191,36,0.6);margin-bottom:20px;">Preliminary AI Score</div>
+                  {% endif %}
+                  <div style="background:rgba(0,0,0,0.2);border-radius:10px;padding:18px;">
+                    <div style="font-size:11px;font-weight:700;color:rgba(225,191,184,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">Evaluation Report</div>
+                    <div style="font-size:13px;color:rgba(225,191,184,0.8);line-height:1.8;font-family:'Courier New',monospace;white-space:pre-wrap;">{{ submission.feedback }}</div>
+                  </div>
+                </div>
+              {% endif %}
+            {% endif %}
+          {% else %}
+            <!-- No submission yet -->
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;">
+              <span class="material-symbols-outlined" style="color:#ff6b4a;font-size:22px;">upload_file</span>
+              <h3 style="font-size:16px;font-weight:700;color:#e1e2ea;margin:0;">Upload Your PDF Submission</h3>
+            </div>
+            <p style="font-size:13px;color:rgba(225,191,184,0.5);margin:0 0 20px;">Make sure your PDF follows the formatting guide above. The AI evaluator will automatically grade your answers.</p>
+            <form action="{% url 'courses:assignment_submit' active_assignment.id %}" method="post" enctype="multipart/form-data">
+              {% csrf_token %}
+              <div style="margin-bottom:24px;">
+                <div style="background:rgba(0,0,0,0.2);border:1px solid rgba(89,65,60,0.3);padding:16px;border-radius:8px;">
+                   {{ submission_form.file }}
+                </div>
+              </div>
+              <button type="submit" class="c-btn">
+                <span class="material-symbols-outlined" style="font-size:18px;">rocket_launch</span>
+                Submit for AI Evaluation
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+    {% elif active_exam %}
+      <div class="c-content-area">
+        <div style="background:#191c22;border:1px solid rgba(89,65,60,0.2);border-radius:16px;padding:40px;">
+          <span style="font-size:10px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#ffb4a3;display:block;margin-bottom:8px;">Examination</span>
+          <h2 style="font-family:'Outfit',sans-serif;font-size:32px;font-weight:800;color:#e1e2ea;margin:0 0 20px;">{{ active_exam.title }}</h2>
+          
+          {% if exam_result %}
+            <div style="background:rgba(56,214,163,0.1);border:1px solid rgba(56,214,163,0.2);border-radius:16px;padding:32px;text-align:center;">
+                <div style="font-size:48px;font-weight:800;color:#38d6a3;font-family:'Outfit';">{{ exam_result.percentage }}%</div>
+                <p style="color:rgba(225,191,184,0.6);margin:12px 0 24px;">Score: {{ exam_result.score }} / {{ exam_result.total_questions }}</p>
+                <a href="{% url 'courses:exam_take' active_exam.id %}" class="c-btn" style="background:rgba(255,255,255,0.1);color:white;">Retake Exam</a>
+            </div>
+          {% else %}
+            <div style="text-align:center;padding:40px;background:rgba(255,107,74,0.05);border-radius:16px;border:1px dashed rgba(255,107,74,0.2);">
+                <p style="color:rgba(225,191,184,0.6);margin-bottom:24px;">Ready to start the examination?</p>
+                <a href="{% url 'courses:exam_take' active_exam.id %}" class="c-btn">Start Examination</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    {% else %}
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px;">
+        <div style="text-align:center;max-width:500px;width:100%;">
+          {% if is_fully_watched %}
+            <div style="background:#191c22;border:1px solid rgba(56,214,163,0.3);border-radius:24px;padding:48px;box-shadow:0 20px 40px rgba(0,0,0,0.4);">
+              <div style="width:80px;height:80px;border-radius:50%;background:rgba(56,214,163,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;border:1px solid rgba(56,214,163,0.2);">
+                <span class="material-symbols-outlined" style="font-size:40px;color:#38d6a3;">celebration</span>
+              </div>
+              <h3 style="font-family:'Outfit',sans-serif;font-size:28px;font-weight:800;color:#e1e2ea;margin:0 0 12px;">Course Progress</h3>
+              <p style="font-size:15px;color:rgba(225,191,184,0.6);margin-bottom:24px;">You've completed all lectures! Please complete any pending exams or assignments from the sidebar to earn your certificate.</p>
+              
+              <!-- Next Step Call to Action Buttons -->
+              {% if not all_exams_passed and pending_exams %}
+                <div style="margin-top:20px; padding:16px; background:rgba(255,107,74,0.05); border-radius:16px; border:1px solid rgba(255,107,74,0.2);">
+                  <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#ff6b4a; margin-bottom:8px; letter-spacing:0.1em;">Next Recommended Step</div>
+                  <h4 style="color:#e1e2ea; margin:0 0 12px; font-family:'Outfit',sans-serif;">Attend MCQ Examination</h4>
+                  <a href="?exam={{ pending_exams.0.id }}" class="c-btn" style="width:100%; background:linear-gradient(135deg,#ffb4a3,#ff6b4a); color:#3d0600; font-weight:800;">
+                    <span class="material-symbols-outlined" style="font-size:18px;">quiz</span>
+                    Start Exam: {{ pending_exams.0.title }}
+                  </a>
+                </div>
+              {% elif all_exams_passed and not all_assignments_approved and pending_assignments %}
+                <div style="margin-top:20px; padding:16px; background:rgba(255,107,74,0.05); border-radius:16px; border:1px solid rgba(255,107,74,0.2);">
+                  <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#ff6b4a; margin-bottom:8px; letter-spacing:0.1em;">Next Recommended Step</div>
+                  <h4 style="color:#e1e2ea; margin:0 0 12px; font-family:'Outfit',sans-serif;">Submit Assignment</h4>
+                  <a href="?assignment={{ pending_assignments.0.id }}" class="c-btn" style="width:100%; background:linear-gradient(135deg,#ffb4a3,#ff6b4a); color:#3d0600; font-weight:800;">
+                    <span class="material-symbols-outlined" style="font-size:18px;">description</span>
+                    Submit Assignment: {{ pending_assignments.0.title }}
+                  </a>
+                </div>
+              {% endif %}
+
+              {% if cert_eligible %}
+                <div style="margin-top:32px; padding:24px; background:rgba(56,214,163,0.05); border-radius:16px; border:1px solid rgba(56,214,163,0.2); text-align:center;">
+                  <span class="material-symbols-outlined" style="font-size:48px; color:#38d6a3; margin-bottom:16px;">workspace_premium</span>
+                  <h4 style="color:#e1e2ea; margin-bottom:8px;">Congratulations!</h4>
+                  <p style="font-size:13px; color:rgba(225,191,184,0.5); margin-bottom:20px;">You have successfully completed all requirements for this course.</p>
+                  {% if not cert_request %}
+                    <a href="{% url 'courses:request_certificate' course.pk %}" class="c-btn" style="width:100%; background:#38d6a3; color:#111418; font-weight:800;">Request Your Certificate</a>
+                  {% else %}
+                    <div style="padding:12px; background:rgba(251,191,36,0.1); border-radius:8px; color:#fbbf24; font-size:13px; font-weight:600;">
+                      <span class="material-symbols-outlined" style="font-size:16px; vertical-align:middle;">hourglass_empty</span>
+                      Certificate Pending Approval
+                    </div>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+          {% else %}
+            <div style="width:80px;height:80px;border-radius:50%;background:#191c22;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;">
+              <span class="material-symbols-outlined" style="font-size:40px;color:rgba(225,191,184,0.2);">school</span>
+            </div>
+            <h3 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;color:#e1e2ea;margin:0 0 12px;">Welcome to class</h3>
+            <p style="font-size:14px;color:rgba(225,191,184,0.5);">Select a lecture or assignment from the pathway map on the left to begin learning.</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  // Sidebar Module Toggles
+  document.querySelectorAll('.c-module-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const content = header.nextElementSibling;
+      const icon = header.querySelector('.material-symbols-outlined');
+      
+      if (content.style.display === 'none') {
+        content.style.display = 'block';
+        icon.textContent = 'expand_less';
+      } else {
+        content.style.display = 'none';
+        icon.textContent = 'expand_more';
+      }
+    });
+  });
+
+  // Initialize modules: Keep active one open, others closed
+  document.querySelectorAll('.c-module-content').forEach(content => {
+    const hasActive = content.querySelector('.c-item.active');
+    const hasPendingExam = content.innerHTML.includes('quiz') && !content.innerHTML.includes('check_circle');
+    const isFullyWatched = {% if is_fully_watched %}true{% else %}false{% endif %};
+    
+    if (hasActive || (isFullyWatched && hasPendingExam)) {
+      content.style.display = 'block';
+      const header = content.previousElementSibling;
+      const icon = header.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = 'expand_less';
+    } else {
+      content.style.display = 'none';
+    }
+  });
+</script>
+
+<!-- Report Course Modal (Classroom) -->
+<div id="classroom-report-modal" style="display:none; position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center; padding:20px;">
+  <div style="position:absolute; inset:0; background:rgba(0,0,0,0.88); backdrop-filter:blur(10px);" onclick="document.getElementById('classroom-report-modal').style.display='none'"></div>
+  <div style="position:relative; z-index:2001; background:#191c22; border:1px solid rgba(239,68,68,0.25); border-radius:24px; width:100%; max-width:460px; padding:40px; box-shadow:0 30px 60px rgba(0,0,0,0.6); animation: fadeInUp 0.3s ease-out;">
+
+    <div style="width:56px; height:56px; background:rgba(239,68,68,0.1); border-radius:14px; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; border:1px solid rgba(239,68,68,0.2);">
+      <span class="material-symbols-outlined" style="font-size:28px; color:#ef4444;">flag</span>
+    </div>
+
+    <h3 style="font-family:'Outfit',sans-serif; font-size:22px; font-weight:800; color:#e1e2ea; text-align:center; margin:0 0 8px;">Report this Course</h3>
+    <p style="font-size:12px; color:rgba(225,191,184,0.45); text-align:center; margin:0 0 24px; line-height:1.5;">Help keep our platform safe. Your report is reviewed confidentially.</p>
+
+    <form method="post" action="{% url 'courses:report_course' course.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+      <div style="margin-bottom:18px;">
+        <label style="display:block; font-size:10px; font-weight:700; color:rgba(225,191,184,0.4); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">Reason</label>
+        <select name="reason" required style="width:100%; background:#0f1217; border:1px solid rgba(255,255,255,0.07); color:#e1e2ea; padding:11px 14px; border-radius:10px; font-size:13px; outline:none;">
+          <option value="" disabled selected>Select a reason…</option>
+          <option value="inappropriate_content">Inappropriate Content</option>
+          <option value="misleading_info">Misleading Information</option>
+          <option value="poor_quality">Poor Course Quality</option>
+          <option value="technical_issues">Technical Issues</option>
+          <option value="copyright">Copyright Violation</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <label style="display:block; font-size:10px; font-weight:700; color:rgba(225,191,184,0.4); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">Description</label>
+        <textarea name="description" required rows="4" placeholder="Describe the issue…" style="width:100%; background:#0f1217; border:1px solid rgba(255,255,255,0.07); color:#e1e2ea; padding:11px 14px; border-radius:10px; font-size:13px; outline:none; resize:vertical; box-sizing:border-box;" onfocus="this.style.borderColor='#ef4444'" onblur="this.style.borderColor='rgba(255,255,255,0.07)'"></textarea>
+      </div>
+
+      <div style="display:flex; gap:12px;">
+        <button type="submit" style="flex:1; padding:13px; border-radius:10px; background:linear-gradient(135deg,#ef4444,#dc2626); border:none; color:white; font-size:14px; font-weight:800; cursor:pointer;">
+          Submit Report
+        </button>
+        <button type="button" onclick="document.getElementById('classroom-report-modal').style.display='none'" style="flex:1; padding:13px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); color:rgba(225,191,184,0.5); font-size:14px; font-weight:700; cursor:pointer;">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

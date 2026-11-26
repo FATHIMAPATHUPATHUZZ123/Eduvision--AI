@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% block title %}Certificates | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  body > .flex-grow { padding-top: 0 !important; }
+  .console-wrapper { display:flex; min-height:calc(100vh - 64px); background:#0d1017; margin-top:64px; }
+
+  .c-sidebar { width:280px; background:#11141d; border-right:1px solid rgba(255,255,255,0.05); display:flex; flex-direction:column; height:calc(100vh - 64px); position:sticky; top:64px; z-index:50; }
+  .nav-item { display:flex; align-items:center; gap:12px; padding:14px 24px; color:rgba(225,191,184,0.5); text-decoration:none; font-size:14px; font-weight:600; transition:all 0.2s; border-left:3px solid transparent; }
+  .nav-item:hover { background:rgba(255,107,74,0.05); color:#ffb4a3; }
+  .nav-item.active { background:rgba(255,107,74,0.1); color:#ff6b4a; border-left-color:#ff6b4a; }
+
+  .c-main { flex:1; padding:40px; max-width:1400px; margin:0 auto; width:100%; }
+
+  .i-btn { padding:12px 24px; border-radius:12px; background:linear-gradient(135deg,#ffb4a3,#ff6b4a); border:none; color:#3d0600; font-size:14px; font-weight:800; cursor:pointer; transition:all 0.2s; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+  .i-btn:hover { filter:brightness(1.1); transform:scale(1.02); }
+
+  /* Filter tabs */
+  .filter-tabs { display:flex; gap:8px; margin-bottom:28px; flex-wrap:wrap; }
+  .tab { padding:10px 20px; border-radius:10px; font-size:13px; font-weight:700; text-decoration:none; border:1px solid rgba(255,255,255,0.08); background:#191c22; color:rgba(225,191,184,0.5); transition:all 0.2s; }
+  .tab:hover { border-color:rgba(255,107,74,0.3); color:#ffb4a3; }
+  .tab.active { border-color:rgba(255,107,74,0.4); background:rgba(255,107,74,0.1); color:#ff6b4a; }
+  .tab-pending.active { border-color:rgba(251,191,36,0.4); background:rgba(251,191,36,0.1); color:#fbbf24; }
+  .tab-approved.active { border-color:rgba(56,214,163,0.4); background:rgba(56,214,163,0.1); color:#38d6a3; }
+  .tab-rejected.active { border-color:rgba(239,68,68,0.4); background:rgba(239,68,68,0.1); color:#ef4444; }
+
+  /* Cards */
+  .cert-card { background:#191c22; border:1px solid rgba(255,255,255,0.05); border-radius:20px; padding:24px; display:flex; gap:20px; align-items:flex-start; transition:all 0.2s; }
+  .cert-card:hover { border-color:rgba(255,107,74,0.15); }
+  .cert-card + .cert-card { margin-top:16px; }
+
+  .avatar { width:44px; height:44px; border-radius:50%; overflow:hidden; background:linear-gradient(135deg,#ff6b4a,#ffb4a3); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; color:#3d0600; flex-shrink:0; }
+
+  .badge { display:inline-block; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:800; text-transform:uppercase; }
+  .badge-pending { background:rgba(251,191,36,0.12); color:#fbbf24; border:1px solid rgba(251,191,36,0.25); }
+  .badge-approved { background:rgba(56,214,163,0.12); color:#38d6a3; border:1px solid rgba(56,214,163,0.25); }
+  .badge-rejected { background:rgba(239,68,68,0.12); color:#ef4444; border:1px solid rgba(239,68,68,0.25); }
+
+  /* Action form */
+  .action-row { display:flex; gap:10px; margin-top:16px; align-items:center; flex-wrap:wrap; }
+  .remarks-input { flex:1; min-width:180px; padding:10px 14px; background:#11141d !important; border:1px solid rgba(255,255,255,0.08); border-radius:10px; color:#e1e2ea !important; font-size:13px; outline:none; }
+  .remarks-input:focus { border-color:rgba(255,107,74,0.4); }
+  .remarks-input:-webkit-autofill,
+  .remarks-input:-webkit-autofill:hover, 
+  .remarks-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #e1e2ea !important;
+    -webkit-box-shadow: 0 0 0px 1000px #11141d inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+  .btn-approve { padding:10px 18px; border-radius:10px; background:rgba(56,214,163,0.12); border:1px solid rgba(56,214,163,0.3); color:#38d6a3; font-size:13px; font-weight:800; cursor:pointer; transition:all 0.2s; display:inline-flex; align-items:center; gap:6px; }
+  .btn-approve:hover { background:rgba(56,214,163,0.2); }
+  .btn-reject { padding:10px 18px; border-radius:10px; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.25); color:#ef4444; font-size:13px; font-weight:800; cursor:pointer; transition:all 0.2s; display:inline-flex; align-items:center; gap:6px; }
+  .btn-reject:hover { background:rgba(239,68,68,0.18); }
+
+  /* Pagination */
+  .pagination-bar { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:36px; flex-wrap:wrap; }
+  .pg-btn { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; background:#191c22; border:1px solid rgba(255,255,255,0.07); color:rgba(225,191,184,0.6); font-size:13px; font-weight:700; text-decoration:none; transition:all 0.2s; }
+  .pg-btn:hover { background:rgba(255,107,74,0.1); border-color:rgba(255,107,74,0.3); color:#ffb4a3; }
+  .pg-btn.active { background:linear-gradient(135deg,#ffb4a3,#ff6b4a); border-color:transparent; color:#3d0600; }
+  .pg-btn.disabled { opacity:0.3; pointer-events:none; }
+  .pg-info { font-size:13px; color:rgba(225,191,184,0.4); padding:0 8px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="console-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="c-sidebar">
+    <div style="padding:32px 24px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:32px;">
+        <div style="width:40px;height:40px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,180,163,0.3);">
+          <img src="{{ user.get_profile_picture }}" alt="{{ user.username }}" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:800;color:#e1e2ea;">{{ user.first_name }} {{ user.last_name }}</div>
+          <span style="font-size:10px;background:rgba(255,107,74,0.1);color:#ffb4a3;padding:2px 6px;border-radius:4px;font-weight:700;">INSTRUCTOR</span>
+        </div>
+      </div>
+      <nav style="display:flex;flex-direction:column;gap:4px;">
+        <p style="font-size:10px;font-weight:800;color:rgba(225,191,184,0.3);text-transform:uppercase;letter-spacing:0.1em;padding:12px 24px 8px;">Main</p>
+        <a href="{% url 'courses:instructor_dashboard' %}" class="nav-item">
+          <span class="material-symbols-outlined">grid_view</span> Dashboard
+        </a>
+        <a href="{% url 'courses:instructor_course_library' %}" class="nav-item">
+          <span class="material-symbols-outlined">library_books</span> Course Library
+        </a>
+        <a href="{% url 'courses:instructor_students' %}" class="nav-item">
+          <span class="material-symbols-outlined">groups</span> My Students
+        </a>
+        <a href="{% url 'courses:instructor_certificates' %}" class="nav-item active">
+          <span class="material-symbols-outlined">workspace_premium</span> Certificates
+        </a>
+        <a href="{% url 'courses:instructor_submissions' %}" class="nav-item">
+          <span class="material-symbols-outlined">assignment</span> Submissions
+        </a>
+      </nav>
+    </div>
+    <div style="margin-top:auto;padding:16px 24px;border-top:1px solid rgba(255,255,255,0.05);">
+      <form action="{% url 'accounts:logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="nav-item" style="color:#ff4b4b;background:none;border:none;width:100%;text-align:left;cursor:pointer;padding-left:0;">
+          <span class="material-symbols-outlined">logout</span> Sign Out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="c-main">
+
+    <!-- Messages -->
+    {% if messages %}
+      {% for msg in messages %}
+      <div style="padding:14px 20px;border-radius:12px;margin-bottom:20px;
+        {% if msg.tags == 'success' %}background:rgba(56,214,163,0.1);border:1px solid rgba(56,214,163,0.25);color:#38d6a3;
+        {% else %}background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:#ef4444;{% endif %}
+        font-size:14px;font-weight:600;">
+        {{ msg }}
+      </div>
+      {% endfor %}
+    {% endif %}
+
+    <header style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;">
+      <div>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:30px;font-weight:800;color:#e1e2ea;margin:0 0 6px;">Certificates</h1>
+        <p style="font-size:14px;color:rgba(225,191,184,0.5);">
+          {% if pending_count > 0 %}
+            <span style="color:#fbbf24;font-weight:700;">{{ pending_count }} pending</span> request{{ pending_count|pluralize }} awaiting your review
+          {% else %}
+            No pending requests — all caught up!
+          {% endif %}
+        </p>
+      </div>
+    </header>
+
+    <!-- Status Filter Tabs -->
+    <div class="filter-tabs">
+      <a href="?status=" class="tab {% if not status_filter %}active{% endif %}">All Requests</a>
+      <a href="?status=pending" class="tab tab-pending {% if status_filter == 'pending' %}active{% endif %}">
+        <span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;">schedule</span> Pending
+      </a>
+      <a href="?status=approved" class="tab tab-approved {% if status_filter == 'approved' %}active{% endif %}">
+        <span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;">check_circle</span> Approved
+      </a>
+      <a href="?status=rejected" class="tab tab-rejected {% if status_filter == 'rejected' %}active{% endif %}">
+        <span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;">cancel</span> Rejected
+      </a>
+    </div>
+
+    <!-- Certificate Request Cards -->
+    {% if cert_requests %}
+      {% for req in cert_requests %}
+      <div class="cert-card">
+
+        <!-- Avatar -->
+        <div class="avatar">
+          {% if req.student.get_profile_picture %}
+            <img src="{{ req.student.get_profile_picture }}" alt="{{ req.student.username }}" style="width:100%;height:100%;object-fit:cover;">
+          {% else %}
+            {{ req.student.username|first|upper }}
+          {% endif %}
+        </div>
+
+        <!-- Info -->
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+            <div>
+              <div style="font-size:16px;font-weight:800;color:#e1e2ea;">{{ req.student.username }}</div>
+              <div style="font-size:12px;color:rgba(225,191,184,0.4);margin-top:2px;">{{ req.student.email }}</div>
+            </div>
+            <span class="badge badge-{{ req.status }}">{{ req.get_status_display }}</span>
+          </div>
+
+          <div style="display:flex;gap:24px;margin-top:14px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:10px;font-weight:800;color:rgba(225,191,184,0.3);text-transform:uppercase;margin-bottom:3px;">Course</div>
+              <a href="{% url 'courses:course_detail' req.course.pk %}" style="font-size:14px;font-weight:600;color:#ffb4a3;text-decoration:none;">
+                {{ req.course.title|truncatechars:45 }}
+              </a>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:800;color:rgba(225,191,184,0.3);text-transform:uppercase;margin-bottom:3px;">Requested</div>
+              <div style="font-size:14px;color:#e1e2ea;">{{ req.request_date|date:"M d, Y" }}</div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:800;color:rgba(225,191,184,0.3);text-transform:uppercase;margin-bottom:3px;">Average Grade</div>
+              <div style="font-size:14px;color:#ff6b4a;font-weight:800;">{{ req.grade }}</div>
+            </div>
+            {% if req.generated_at %}
+            <div>
+              <div style="font-size:10px;font-weight:800;color:rgba(225,191,184,0.3);text-transform:uppercase;margin-bottom:3px;">Approved On</div>
+              <div style="font-size:14px;color:#38d6a3;">{{ req.generated_at|date:"M d, Y" }}</div>
+            </div>
+            {% endif %}
+          </div>
+
+          {% if req.instructor_remarks %}
+          <div style="margin-top:14px;padding:12px 16px;background:rgba(255,255,255,0.03);border-radius:10px;border-left:3px solid rgba(255,107,74,0.3);">
+            <div style="font-size:11px;color:rgba(225,191,184,0.4);margin-bottom:4px;font-weight:700;text-transform:uppercase;">Remarks</div>
+            <div style="font-size:13px;color:rgba(225,191,184,0.7);">{{ req.instructor_remarks }}</div>
+          </div>
+          {% endif %}
+
+          <!-- Action buttons — only for pending -->
+          {% if req.status == 'pending' %}
+          <form method="post" action="{% url 'courses:manage_certificate_request' req.pk %}">
+            {% csrf_token %}
+            <div class="action-row">
+              <input type="text" name="remarks" placeholder="Add remarks (optional)…" class="remarks-input">
+              <button type="submit" name="status" value="approved" class="btn-approve">
+                <span class="material-symbols-outlined" style="font-size:17px;">check_circle</span> Approve
+              </button>
+              <button type="submit" name="status" value="rejected" class="btn-reject">
+                <span class="material-symbols-outlined" style="font-size:17px;">cancel</span> Reject
+              </button>
+            </div>
+          </form>
+          {% endif %}
+
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div style="text-align:center;padding:64px;color:rgba(225,191,184,0.3);">
+      <span class="material-symbols-outlined" style="font-size:52px;display:block;margin-bottom:16px;">workspace_premium</span>
+      <p style="font-size:16px;">No certificate requests {% if status_filter %}with status "{{ status_filter }}"{% endif %} found.</p>
+    </div>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if cert_requests.has_other_pages %}
+    <div class="pagination-bar">
+      {% if cert_requests.has_previous %}<a href="?page={{ cert_requests.previous_page_number }}&status={{ status_filter }}" class="pg-btn"><span class="material-symbols-outlined" style="font-size:18px;">chevron_left</span></a>
+      {% else %}<span class="pg-btn disabled"><span class="material-symbols-outlined" style="font-size:18px;">chevron_left</span></span>{% endif %}
+      {% for num in cert_requests.paginator.page_range %}
+        {% if cert_requests.number == num %}<span class="pg-btn active">{{ num }}</span>
+        {% elif num >= cert_requests.number|add:"-2" and num <= cert_requests.number|add:"2" %}<a href="?page={{ num }}&status={{ status_filter }}" class="pg-btn">{{ num }}</a>
+        {% elif num == 1 or num == cert_requests.paginator.num_pages %}<a href="?page={{ num }}&status={{ status_filter }}" class="pg-btn">{{ num }}</a>
+        {% elif num == cert_requests.number|add:"-3" or num == cert_requests.number|add:"3" %}<span class="pg-info">…</span>
+        {% endif %}
+      {% endfor %}
+      {% if cert_requests.has_next %}<a href="?page={{ cert_requests.next_page_number }}&status={{ status_filter }}" class="pg-btn"><span class="material-symbols-outlined" style="font-size:18px;">chevron_right</span></a>
+      {% else %}<span class="pg-btn disabled"><span class="material-symbols-outlined" style="font-size:18px;">chevron_right</span></span>{% endif %}
+      <span class="pg-info">Page {{ cert_requests.number }} of {{ cert_requests.paginator.num_pages }}</span>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}

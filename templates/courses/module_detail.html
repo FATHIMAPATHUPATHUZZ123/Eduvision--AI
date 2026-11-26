@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Module Details | Eduvision AI{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-6xl mx-auto py-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-inter font-bold text-white mb-2">{{ module.title }}</h1>
+            <p class="text-[#8b949e]">{{ module.description }}</p>
+        </div>
+        <div class="flex gap-4">
+            <a href="{% url 'courses:course_update' module.course.pk %}" class="bg-[#161b22] px-6 py-3 rounded-md border border-[#30363d] text-white hover:bg-[#30363d] text-sm transition-colors">
+                Back to Course
+            </a>
+            <a href="{% url 'courses:instructor_dashboard' %}" class="btn-gradient px-6 py-3 rounded-md text-sm text-white">
+                Instructor Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Content List -->
+        <div class="space-y-6">
+            <h2 class="text-xl font-bold text-white">Module Contents</h2>
+            
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6">
+                <h3 class="text-[#ff5a36] font-bold mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Videos
+                </h3>
+                {% for video in module.video_lectures.all %}
+                <div class="flex justify-between items-center py-3 border-b border-[#30363d] last:border-0 text-sm">
+                    <div class="flex flex-col">
+                        <span class="text-white">{{ video.title }}</span>
+                        <span class="text-[10px] text-[#8b949e]">Duration: {{ video.duration }}</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs text-[#8b949e]">{{ video.created_at|date:"M d, Y" }}</span>
+                        {% if video.youtube_embed_url %}
+                        <button onclick="openPreview('{{ video.youtube_embed_url }}', '{{ video.title|escapejs }}')" class="text-[#ff5a36] hover:text-white transition-colors">
+                            <span class="material-symbols-outlined" style="font-size:18px;">play_circle</span>
+                        </button>
+                        {% else %}
+                        <span class="text-xs text-[#8b949e] italic">No URL</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-xs text-[#8b949e] italic">No videos added yet.</p>
+                {% endfor %}
+            </div>
+
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6">
+                <h3 class="text-[#ff5a36] font-bold mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Study Materials
+                </h3>
+                {% for material in module.study_materials.all %}
+                <div class="flex justify-between items-center py-3 border-b border-[#30363d] last:border-0 text-sm">
+                    <span class="text-white">{{ material.title }}</span>
+                    <a href="{{ material.file.url }}" target="_blank" class="text-xs text-[#ff5a36] hover:underline">Download</a>
+                </div>
+                {% empty %}
+                <p class="text-xs text-[#8b949e] italic">No materials uploaded yet.</p>
+                {% endfor %}
+            </div>
+            
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6">
+                <h3 class="text-[#ff5a36] font-bold mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Assignments
+                </h3>
+                {% for assignment in module.assignments.all %}
+                <div class="flex justify-between items-center py-3 border-b border-[#30363d] last:border-0 text-sm">
+                    <div class="flex flex-col">
+                        <span class="text-white">{{ assignment.title }}</span>
+                        <span class="text-[10px] text-[#8b949e]">Due: {{ assignment.due_date|date:"M d, P" }}</span>
+                    </div>
+                    <a href="{% url 'courses:submission_list' assignment.pk %}" class="text-xs text-[#ff5a36] hover:underline">View Submissions</a>
+                </div>
+                {% empty %}
+                <p class="text-xs text-[#8b949e] italic">No assignments created.</p>
+                {% endfor %}
+            </div>
+
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6">
+                <h3 class="text-[#ff5a36] font-bold mb-3 flex items-center gap-2">
+                    <span class="material-symbols-outlined" style="font-size:20px;">quiz</span>
+                    Examination / Quizzes
+                </h3>
+                {% for exam in module.exams.all %}
+                <div class="flex justify-between items-center py-3 border-b border-[#30363d] last:border-0 text-sm">
+                    <div class="flex flex-col">
+                        <span class="text-white">{{ exam.title }}</span>
+                        <span class="text-[10px] text-[#8b949e]">{{ exam.questions.count }} Questions • {{ exam.duration_minutes }} Mins</span>
+                    </div>
+                    <a href="{% url 'courses:exam_detail' exam.pk %}" class="text-xs text-[#ff5a36] hover:underline">Manage Questions</a>
+                </div>
+                {% empty %}
+                <p class="text-xs text-[#8b949e] italic">No exams created for this module.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Forms to Add Content -->
+        <div class="space-y-6">
+            <h2 class="text-xl font-bold text-white">Add New Content</h2>
+            
+            <div class="glass-panel p-6 rounded-xl border border-[#30363d]">
+                <h3 class="text-lg font-bold text-white mb-4">Add YouTube Video Lecture</h3>
+                <form action="{% url 'courses:video_create' module.pk %}" method="post" class="space-y-4">
+                    {% csrf_token %}
+                    {{ video_form.as_p }}
+                    <button type="submit" class="btn-gradient px-4 py-2 rounded-md text-xs w-full">Add Video</button>
+                </form>
+            </div>
+
+            <div class="glass-panel p-6 rounded-xl border border-[#30363d]">
+                <h3 class="text-lg font-bold text-white mb-4">Add Study Material</h3>
+                <form action="{% url 'courses:material_create' module.pk %}" method="post" enctype="multipart/form-data" class="space-y-4">
+                    {% csrf_token %}
+                    {{ material_form.as_p }}
+                    <button type="submit" class="btn-gradient px-4 py-2 rounded-md text-xs w-full">Upload Material</button>
+                </form>
+            </div>
+            
+            <div class="glass-panel p-6 rounded-xl border border-[#30363d]">
+                <h3 class="text-lg font-bold text-white mb-4">Create Assignment</h3>
+                <form action="{% url 'courses:assignment_create' module.pk %}" method="post" class="space-y-4">
+                    {% csrf_token %}
+                    {{ assignment_form.as_p }}
+                    <button type="submit" class="btn-gradient px-4 py-2 rounded-md text-xs w-full">Create Assignment</button>
+                </form>
+            </div>
+
+            <div class="glass-panel p-6 rounded-xl border border-[#30363d]">
+                <h3 class="text-lg font-bold text-white mb-4">Add Examination</h3>
+                <form action="{% url 'courses:exam_create' module.course.pk %}" method="post" class="space-y-4">
+                    {% csrf_token %}
+                    {{ exam_form.as_p }}
+                    <button type="submit" class="btn-gradient px-4 py-2 rounded-md text-xs w-full">Create Exam</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Preview Modal -->
+<div id="previewModal" class="fixed inset-0 bg-black/80 z-[100] hidden items-center justify-center p-4">
+    <div class="bg-[#191c22] border border-[#30363d] rounded-2xl overflow-hidden max-w-4xl w-full">
+        <div class="flex justify-between items-center p-4 border-b border-[#30363d]">
+            <h3 id="previewTitle" class="text-white font-bold">Video Preview</h3>
+            <button onclick="closePreview()" class="text-[#8b949e] hover:text-white">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="aspect-video bg-black">
+            <iframe id="previewFrame" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-full h-full" style="border:none;" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openPreview(embedUrl, title) {
+        const modal = document.getElementById('previewModal');
+        const frame = document.getElementById('previewFrame');
+        const titleEl = document.getElementById('previewTitle');
+        frame.src = embedUrl + '?autoplay=1&rel=0';
+        if (titleEl && title) titleEl.textContent = title;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+    function closePreview() {
+        const modal = document.getElementById('previewModal');
+        const frame = document.getElementById('previewFrame');
+        frame.src = '';
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+</script>
+{% endblock %}

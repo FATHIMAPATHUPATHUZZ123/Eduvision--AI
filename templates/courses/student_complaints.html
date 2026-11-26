@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Helpdesk & Support | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  body > .flex-grow { padding-top: 0 !important; }
+
+  .helpdesk-container {
+    background: #101319;
+    min-height: 100vh;
+    color: #e1e2ea;
+  }
+
+  .dash-header {
+    background: #191c22;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+    padding: 80px 40px 40px;
+    margin-top: 64px;
+  }
+
+  .panel-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 32px;
+    padding: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 900px) {
+    .panel-grid { grid-template-columns: 1fr; }
+  }
+
+  .card-glass {
+    background: #191c22;
+    border: 1px solid rgba(89,65,60,0.15);
+    border-radius: 16px;
+    padding: 32px;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .status-badge.pending { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+  .status-badge.in_progress { background: rgba(59,130,246,0.1); color: #3b82f6; border: 1px solid rgba(59,130,246,0.3); }
+  .status-badge.resolved { background: rgba(56,214,163,0.1); color: #38d6a3; border: 1px solid rgba(56,214,163,0.3); }
+
+  .ticket-row {
+    border-bottom: 1px solid rgba(89,65,60,0.1);
+    padding: 20px 0;
+  }
+  .ticket-row:last-child {
+    border-bottom: none;
+  }
+
+  .c-btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    background: linear-gradient(135deg,#ffb4a3,#ff6b4a);
+    border: none;
+    color: #3d0600;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: filter 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .c-btn:hover { filter: brightness(1.08); }
+
+  /* Django Form custom override styling */
+  form p {
+    margin-bottom: 20px;
+  }
+  form label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(225,191,184,0.5);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  form input[type="text"], form textarea {
+    width: 100%;
+    background: #101319;
+    border: 1px solid rgba(89,65,60,0.25);
+    border-radius: 8px;
+    padding: 12px;
+    color: white;
+    font-size: 14px;
+    outline: none;
+  }
+  form input[type="text"]:focus, form textarea:focus {
+    border-color: #ff6b4a;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="helpdesk-container">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div style="max-width:1400px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;color:#e1e2ea;margin:0 0 8px;letter-spacing:-0.02em;">Support Center</h1>
+        <p style="font-size:14px;color:rgba(225,191,184,0.6);">File support tickets, request technical assistance, or report billing concerns.</p>
+      </div>
+      <a href="{% url 'dashboard' %}" style="color:#ffb4a3; font-size:14px; font-weight:700; text-decoration:none; display:flex; align-items:center; gap:8px;">
+        <span class="material-symbols-outlined">arrow_back</span> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div class="panel-grid">
+    
+    <!-- Left: History -->
+    <div class="card-glass">
+      <h2 style="font-family:'Outfit',sans-serif; font-size:20px; font-weight:800; margin:0 0 24px; color:#fff; border-bottom:1px solid rgba(89,65,60,0.15); padding-bottom:16px;">
+        Your Support History
+      </h2>
+      
+      <div style="display:flex; flex-direction:column;">
+        {% for ticket in complaints %}
+          <div class="ticket-row">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+              <h3 style="font-size:16px; font-weight:700; color:#e1e2ea; margin:0;">{{ ticket.subject }}</h3>
+              <span class="status-badge {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+            </div>
+            
+            <p style="font-size:13px; color:rgba(225,191,184,0.7); line-height:1.6; margin:0 0 12px; background:rgba(0,0,0,0.15); padding:12px; border-radius:8px;">
+              {{ ticket.description }}
+            </p>
+            
+            {% if ticket.admin_remarks %}
+              <div style="background:rgba(56,214,163,0.05); border:1px solid rgba(56,214,163,0.1); border-radius:8px; padding:12px; margin-top:8px;">
+                <div style="font-size:10px; font-weight:800; color:#38d6a3; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; display:flex; align-items:center; gap:4px;">
+                  <span class="material-symbols-outlined" style="font-size:14px;">gavel</span> Admin Resolution Remarks
+                </div>
+                <p style="font-size:13px; color:rgba(225,191,184,0.8); line-height:1.5; margin:0;">
+                  "{{ ticket.admin_remarks }}"
+                </p>
+                <span style="font-size:10px; color:rgba(225,191,184,0.3); display:block; margin-top:6px;">Resolved on {{ ticket.resolved_at|date:"M d, Y H:i" }}</span>
+              </div>
+            {% endif %}
+            
+            <div style="font-size:11px; color:rgba(225,191,184,0.4); margin-top:8px;">
+              Filed on {{ ticket.created_at|date:"M d, Y H:i" }}
+            </div>
+          </div>
+        {% empty %}
+          <div style="text-align:center; padding:60px 0; color:rgba(225,191,184,0.35);">
+            <span class="material-symbols-outlined" style="font-size:48px; opacity:0.2; display:block; margin-bottom:16px;">support_agent</span>
+            <div style="font-size:16px; font-weight:700; color:#e1e2ea;">No Support Tickets Yet</div>
+            <p style="font-size:13px; margin-top:4px;">If you have any questions or issues, use the form to file a ticket.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right: File New Ticket Form -->
+    <div class="card-glass" style="height:fit-content;">
+      <h2 style="font-family:'Outfit',sans-serif; font-size:20px; font-weight:800; margin:0 0 24px; color:#fff;">
+        Submit a Complaint
+      </h2>
+      
+      <form method="post" action="{% url 'courses:student_complaint_list' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        
+        <button type="submit" class="c-btn" style="width:100%; margin-top:12px;">
+          <span class="material-symbols-outlined" style="font-size:18px;">mail</span> Submit Support Request
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

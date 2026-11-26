@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Results: {{ exam.title }} | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+    .result-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 64px 20px;
+        text-align: center;
+    }
+    
+    .result-card {
+        background: #191c22;
+        border: 1px solid rgba(89,65,60,0.15);
+        border-radius: 24px;
+        padding: 64px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+    }
+    
+    .result-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: {% if result.passed %}linear-gradient(90deg, #38d6a3, #059669){% else %}linear-gradient(90deg, #ff4b4b, #b91c1c){% endif %};
+    }
+    
+    .score-circle {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        margin: 0 auto 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.03);
+        border: 2px solid {% if result.passed %}rgba(56,214,163,0.3){% else %}rgba(255,75,75,0.3){% endif %};
+        box-shadow: 0 0 40px {% if result.passed %}rgba(56,214,163,0.1){% else %}rgba(255,75,75,0.1){% endif %};
+    }
+    
+    .score-val {
+        font-family: 'Outfit', sans-serif;
+        font-size: 48px;
+        font-weight: 800;
+        color: {% if result.passed %}#38d6a3{% else %}#ff4b4b{% endif %};
+        line-height: 1;
+    }
+    
+    .score-percent {
+        font-size: 14px;
+        color: rgba(225,191,184,0.5);
+        margin-top: 4px;
+        font-weight: 700;
+    }
+    
+    .stat-box {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 16px;
+        padding: 20px;
+        flex: 1;
+    }
+    
+    .stat-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: rgba(225,191,184,0.4);
+        margin-bottom: 8px;
+    }
+    
+    .stat-val {
+        font-size: 20px;
+        font-weight: 700;
+        color: #e1e2ea;
+    }
+    
+    .confetti-bg {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        pointer-events: none;
+        opacity: 0.3;
+        z-index: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <div class="result-card">
+        
+        {% if result.passed %}
+        <div class="confetti-bg">
+            <!-- Simulated confetti or decoration -->
+            <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <circle cx="10" cy="20" r="1" fill="#38d6a3" />
+                <circle cx="80" cy="10" r="1.5" fill="#ffb4a3" />
+                <circle cx="90" cy="40" r="0.8" fill="#38d6a3" />
+                <circle cx="15" cy="80" r="1.2" fill="#ffb4a3" />
+                <circle cx="50" cy="15" r="1" fill="#38d6a3" />
+            </svg>
+        </div>
+        {% endif %}
+
+        <div style="position:relative; z-index:1;">
+            <div class="score-circle">
+                <div class="score-val">{{ result.marks_obtained }}<span style="font-size:24px; opacity:0.4;">/{{ result.total_marks }}</span></div>
+                <div class="score-percent">Marks Obtained</div>
+            </div>
+
+            <h1 style="font-family:'Outfit',sans-serif;font-size:32px;font-weight:800;color:#e1e2ea;margin:0 0 12px;">
+                {% if result.passed %}
+                    Excellent Performance!
+                {% else %}
+                    Keep Learning!
+                {% endif %}
+            </h1>
+            <p style="font-size:16px;color:rgba(225,191,184,0.6);margin-bottom:40px;">
+                {% if result.passed %}
+                    You have successfully demonstrated your understanding of the core concepts in <strong>{{ exam.title }}</strong>.
+                {% else %}
+                    Don't worry! Review the course material and try again. Mastery is a journey of persistence.
+                {% endif %}
+            </p>
+
+            <div style="display:flex; gap:16px; margin-bottom:48px; flex-wrap:wrap;">
+                <div class="stat-box">
+                    <div class="stat-label">Result Status</div>
+                    <div class="stat-val" style="color: {% if result.passed %}#38d6a3{% else %}#ff4b4b{% endif %};">
+                        {% if result.passed %}PASSED{% else %}FAILED{% endif %}
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Correct Answers</div>
+                    <div class="stat-val">{{ result.score }}/{{ result.total_questions }}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Score %</div>
+                    <div class="stat-val">{{ result.percentage|floatformat:0 }}%</div>
+                </div>
+                <div class="stat-box" style="border-color:{% if result.passed %}rgba(56,214,163,0.3){% else %}rgba(255,75,75,0.2){% endif %};">
+                    <div class="stat-label">Pass Mark</div>
+                    <div class="stat-val" style="font-size:14px;color:rgba(225,191,184,0.5);">10 / {{ result.total_marks }} marks</div>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <a href="{% url 'courses:classroom' exam.course.pk %}?exam={{ exam.id }}" class="btn-gradient" style="padding:16px; border-radius:12px; font-weight:800; text-decoration:none; color:#3d0600;">
+                    RETURN TO CLASSROOM
+                </a>
+                {% if not result.passed %}
+                <a href="{% url 'courses:exam_take' exam.id %}" style="color:rgba(225,191,184,0.6); font-size:14px; font-weight:600; text-decoration:none; border-bottom:1px solid rgba(225,191,184,0.2); align-self:center; padding-bottom:2px;">
+                    Retake Examination
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

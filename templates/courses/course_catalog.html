@@ -1,0 +1,431 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Pathways | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  body > .flex-grow { padding-top: 0 !important; }
+
+  /* ── Filter Sidebar ── */
+  .filter-section {
+    border-bottom: 1px solid rgba(89,65,60,0.2);
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+  }
+  .filter-title {
+    font-size: 13px; font-weight: 700; color: #e1e2ea;
+    margin-bottom: 12px; display: flex; align-items: center;
+    justify-content: space-between; cursor: pointer;
+  }
+  .filter-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: rgba(225,191,184,0.6);
+    margin-bottom: 8px; cursor: pointer; transition: color 0.15s;
+  }
+  .filter-label:hover { color: #e1e2ea; }
+  .filter-label input[type="checkbox"],
+  .filter-label input[type="radio"] {
+    accent-color: #ff6b4a; width: 14px; height: 14px; cursor: pointer;
+  }
+
+  /* ── Catalog Card ── */
+  .catalog-card {
+    display: flex; gap: 20px; padding: 16px 0;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+    transition: background 0.2s; text-decoration: none;
+    color: inherit; border-radius: 8px;
+  }
+  .catalog-card:hover { background: rgba(255,255,255,0.02); }
+  @media (max-width: 768px) { .catalog-card { flex-direction: column; gap: 12px; } }
+
+  .c-img-box {
+    width: 260px; height: 145px; border-radius: 8px;
+    overflow: hidden; position: relative; flex-shrink: 0;
+    background: #191c22; border: 1px solid rgba(89,65,60,0.2);
+  }
+  .c-img-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+  .catalog-card:hover .c-img-box img { transform: scale(1.05); }
+  @media (max-width: 768px) { .c-img-box { width: 100%; height: auto; aspect-ratio: 16/9; } }
+
+  .c-info { flex: 1; display: flex; flex-direction: column; }
+  .c-title {
+    font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700;
+    color: #e1e2ea; line-height: 1.3; margin: 0 0 4px; transition: color 0.2s;
+  }
+  .catalog-card:hover .c-title { color: #ffb4a3; }
+  .c-desc {
+    font-size: 13px; color: rgba(225,191,184,0.55); line-height: 1.5;
+    margin: 0 0 8px; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .c-meta { font-size: 11px; color: rgba(225,191,184,0.45); margin: 0 0 6px; }
+  .c-stats { display: flex; align-items: center; gap: 6px; margin-bottom: auto; }
+  .c-price { font-size: 16px; font-weight: 800; color: #e1e2ea; text-align: right; }
+  .badge {
+    background: rgba(255,107,74,0.15); color: #ff6b4a; font-size: 9px;
+    font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(255,107,74,0.25);
+    display: inline-block; margin-bottom: 8px;
+  }
+
+  /* ── Search History ── */
+  .history-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,107,74,0.08); border: 1px solid rgba(255,107,74,0.2);
+    color: #ffb4a3; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 20px; cursor: pointer;
+    text-decoration: none; transition: all 0.2s; white-space: nowrap;
+  }
+  .history-chip:hover { background: rgba(255,107,74,0.18); color: #fff; }
+  .history-chip .chip-icon { font-size: 14px; opacity: 0.7; }
+
+  /* ── Recommendation Card ── */
+  .rec-card {
+    background: #191c22; border: 1px solid rgba(89,65,60,0.2);
+    border-radius: 12px; overflow: hidden; transition: all 0.3s;
+    text-decoration: none; color: inherit; display: block;
+  }
+  .rec-card:hover { border-color: rgba(255,107,74,0.4); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .rec-card-img {
+    height: 120px; background: linear-gradient(135deg,#1f1a14,#4a2e00);
+    position: relative; overflow: hidden;
+  }
+  .rec-card-img img { width: 100%; height: 100%; object-fit: cover; }
+  .rec-card-body { padding: 14px; }
+  .rec-card-title { font-size: 13px; font-weight: 700; color: #e1e2ea; line-height: 1.3; margin: 0 0 6px; }
+  .rec-card-meta { font-size: 11px; color: rgba(225,191,184,0.45); }
+  .rec-badge {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(255,107,74,0.85); color: white;
+    font-size: 9px; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 3px 8px; border-radius: 4px;
+  }
+
+  /* ── Section header ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Outfit', sans-serif; font-size: 18px;
+    font-weight: 800; color: #e1e2ea; margin: 0;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fadeSlideIn 0.35s ease both; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="background:#101319;min-height:100vh;padding-top:64px;color:#e1e2ea;">
+
+  <!-- ── Search Header ── -->
+  <div style="padding:48px 32px 0;max-width:1380px;margin:0 auto;">
+    <h1 style="font-family:'Outfit',sans-serif;font-size:32px;font-weight:800;color:#e1e2ea;margin:0 0 20px;letter-spacing:-0.02em;">
+      Explore 50+ Pathways
+    </h1>
+
+    <!-- Search bar (full width hero) -->
+    <form method="GET" action="{% url 'courses:course_catalog' %}" style="margin-bottom:16px;">
+      <div style="position:relative;max-width:680px;">
+        <input type="text" name="q" id="searchInput" value="{{ search_query|default:'' }}"
+               placeholder="Search courses, topics, skills…"
+               autocomplete="off"
+               style="width:100%;background:#191c22;border:1px solid rgba(89,65,60,0.4);color:#e1e2ea;
+                      padding:14px 48px 14px 48px;border-radius:32px;font-size:14px;outline:none;
+                      transition:border-color 0.2s;"
+               onfocus="this.style.borderColor='#ff6b4a'" onblur="this.style.borderColor='rgba(89,65,60,0.4)'">
+        <span class="material-symbols-outlined" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:20px;color:rgba(225,191,184,0.4);">search</span>
+        {% if search_query %}
+        <a href="{% url 'courses:course_catalog' %}" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);color:rgba(225,191,184,0.4);text-decoration:none;">
+          <span class="material-symbols-outlined" style="font-size:20px;">close</span>
+        </a>
+        {% else %}
+        <button type="submit" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:linear-gradient(135deg,#ffb4a3,#ff6b4a);border:none;color:#3d0600;font-size:12px;font-weight:800;padding:8px 18px;border-radius:24px;cursor:pointer;letter-spacing:0.05em;">
+          Search
+        </button>
+        {% endif %}
+      </div>
+    </form>
+
+    <!-- Search History Bar -->
+    {% if search_history %}
+    <div style="margin-bottom:24px;" class="animate-in">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:11px;font-weight:700;color:rgba(225,191,184,0.4);text-transform:uppercase;letter-spacing:0.08em;white-space:nowrap;">
+          <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">history</span>
+          Recent:
+        </span>
+        {% for q in search_history %}
+        <a href="{% url 'courses:course_catalog' %}?q={{ q|urlencode }}" class="history-chip">
+          <span class="chip-icon material-symbols-outlined">manage_search</span>
+          {{ q }}
+        </a>
+        {% endfor %}
+        <form method="POST" action="{% url 'courses:clear_search_history' %}" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'courses:course_catalog' %}">
+          <button type="submit" style="background:none;border:none;font-size:11px;color:rgba(225,191,184,0.35);cursor:pointer;padding:4px 8px;font-weight:600;transition:color 0.2s;" onmouseover="this.style.color='#ff4b4b'" onmouseout="this.style.color='rgba(225,191,184,0.35)'">
+            Clear history
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Filter pills row -->
+    <div style="display:flex;gap:12px;margin-bottom:32px;flex-wrap:wrap;">
+      <a href="#" style="background:#191c22;border:1px solid #ff6b4a;color:#e1e2ea;padding:10px 16px;border-radius:24px;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+        <span class="material-symbols-outlined" style="font-size:16px;">tune</span> Filter
+      </a>
+      <div style="position:relative;">
+        <select style="background:#191c22;border:1px solid rgba(89,65,60,0.4);color:#e1e2ea;padding:10px 40px 10px 16px;border-radius:24px;font-size:13px;font-weight:700;outline:none;appearance:none;cursor:pointer;">
+          <option>Sort by: Most Relevant</option>
+          <option>Sort by: Highest Rated</option>
+          <option>Sort by: Newest</option>
+        </select>
+        <span class="material-symbols-outlined" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;color:rgba(225,191,184,0.4);pointer-events:none;">expand_more</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Recommended Courses Section ── -->
+  {% if recommended_courses %}
+  <div style="max-width:1380px;margin:0 auto;padding:0 32px 40px;" class="animate-in">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">
+          <span class="material-symbols-outlined" style="font-size:22px;color:#ff6b4a;vertical-align:middle;margin-right:8px;">auto_awesome</span>
+          Recommended For You
+        </h2>
+        <p style="font-size:12px;color:rgba(225,191,184,0.4);margin:4px 0 0;">Based on your interests and learning history</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;">
+      {% for course in recommended_courses %}
+      <a href="{% url 'courses:course_detail' course.pk %}" class="rec-card">
+        <div class="rec-card-img">
+          {% if course.thumbnail %}
+            <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+          {% else %}
+            {% if course.category|lower == 'design' %}
+              <div style="width:100%;height:100%;background:linear-gradient(135deg,#003a5c,#0077b6);display:flex;align-items:center;justify-content:center;">
+                <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.2);">palette</span>
+              </div>
+            {% elif course.category|lower == 'development' %}
+              <div style="width:100%;height:100%;background:linear-gradient(135deg,#1a0a2e,#3b1060);display:flex;align-items:center;justify-content:center;">
+                <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.2);">code</span>
+              </div>
+            {% else %}
+              <div style="width:100%;height:100%;background:linear-gradient(135deg,#1f1a14,#4a2e00);display:flex;align-items:center;justify-content:center;">
+                <span class="material-symbols-outlined" style="font-size:48px;color:rgba(255,255,255,0.2);">hub</span>
+              </div>
+            {% endif %}
+          {% endif %}
+          <span class="rec-badge">{{ course.category }}</span>
+        </div>
+        <div class="rec-card-body">
+          <p class="rec-card-title">{{ course.title|truncatewords:8 }}</p>
+          <p class="rec-card-meta">{{ course.get_level_display }} •
+            {% if course.price > 0 %}${{ course.price }}{% else %}Free{% endif %}
+          </p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <hr style="border:none;border-top:1px solid rgba(89,65,60,0.18);margin-top:40px;">
+  </div>
+  {% endif %}
+
+  <!-- ── Main Layout: Sidebar + List ── -->
+  <div style="max-width:1380px;margin:0 auto;padding:0 32px 64px;display:flex;gap:40px;align-items:flex-start;">
+
+    <!-- Left Sidebar (Filters) -->
+    <form method="GET" action="{% url 'courses:course_catalog' %}" id="filterForm" style="width:260px;flex-shrink:0;" class="hidden lg:block">
+
+      <div class="filter-section">
+        <div class="filter-title">
+          Ratings
+          <span class="material-symbols-outlined" style="font-size:18px;">expand_less</span>
+        </div>
+        <label class="filter-label">
+          <input type="radio" name="rating" value="4.5" {% if selected_rating == '4.5' %}checked{% endif %} onchange="this.form.submit()">
+          <div style="display:flex;align-items:center;gap:4px;">
+            {% for i in "12345" %}<span class="material-symbols-outlined" style="font-size:14px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span>{% endfor %}
+            <span style="margin-left:4px;">4.5 &amp; up</span>
+          </div>
+        </label>
+        <label class="filter-label">
+          <input type="radio" name="rating" value="4.0" {% if selected_rating == '4.0' %}checked{% endif %} onchange="this.form.submit()">
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span class="material-symbols-outlined" style="font-size:14px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:rgba(225,191,184,0.3);font-variation-settings:'FILL' 0;">star_outline</span>
+            <span style="margin-left:4px;">4.0 &amp; up</span>
+          </div>
+        </label>
+        <label class="filter-label">
+          <input type="radio" name="rating" value="" {% if not selected_rating %}checked{% endif %} onchange="this.form.submit()">
+          <span style="margin-left:4px;">All Ratings</span>
+        </label>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">
+          Topic
+          <span class="material-symbols-outlined" style="font-size:18px;">expand_less</span>
+        </div>
+        {% for cat in category_counts %}
+        <label class="filter-label">
+          <input type="radio" name="category" value="{{ cat.category }}" {% if selected_category == cat.category %}checked{% endif %} onchange="this.form.submit()">
+          {{ cat.category }}
+          <span style="margin-left:auto;font-size:11px;color:rgba(225,191,184,0.3);">({{ cat.count }})</span>
+        </label>
+        {% endfor %}
+        <label class="filter-label">
+          <input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %} onchange="this.form.submit()">
+          All Topics
+        </label>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">
+          Level
+          <span class="material-symbols-outlined" style="font-size:18px;">expand_less</span>
+        </div>
+        {% for level_code, level_name in levels %}
+        <label class="filter-label">
+          <input type="radio" name="level" value="{{ level_code }}" {% if selected_level == level_code %}checked{% endif %} onchange="this.form.submit()">
+          {{ level_name }}
+        </label>
+        {% endfor %}
+        <label class="filter-label">
+          <input type="radio" name="level" value="" {% if not selected_level %}checked{% endif %} onchange="this.form.submit()">
+          All Levels
+        </label>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-title">
+          Price
+          <span class="material-symbols-outlined" style="font-size:18px;">expand_less</span>
+        </div>
+        <label class="filter-label">
+          <input type="radio" name="price" value="paid" {% if selected_price == 'paid' %}checked{% endif %} onchange="this.form.submit()">
+          Paid
+        </label>
+        <label class="filter-label">
+          <input type="radio" name="price" value="free" {% if selected_price == 'free' %}checked{% endif %} onchange="this.form.submit()">
+          Free
+        </label>
+        <label class="filter-label">
+          <input type="radio" name="price" value="" {% if not selected_price %}checked{% endif %} onchange="this.form.submit()">
+          All
+        </label>
+      </div>
+
+      <!-- Keep search_query in filters form -->
+      {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+
+      <div style="margin-top:20px;">
+        <a href="{% url 'courses:course_catalog' %}" style="font-size:13px;color:#ff6b4a;text-decoration:none;font-weight:700;">Clear all filters</a>
+      </div>
+    </form>
+
+    <!-- Right: Course List -->
+    <div style="flex:1;">
+
+      <!-- Result count + active search label -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+        <p style="font-size:14px;font-weight:700;color:rgba(225,191,184,0.8);margin:0;">
+          {% if search_query %}
+            Results for "<span style="color:#ffb4a3;">{{ search_query }}</span>" —
+          {% endif %}
+          {{ courses.count }} course{{ courses.count|pluralize }} found
+        </p>
+        {% if search_query %}
+        <a href="{% url 'courses:course_catalog' %}" style="font-size:12px;color:rgba(225,191,184,0.4);text-decoration:none;display:flex;align-items:center;gap:4px;">
+          <span class="material-symbols-outlined" style="font-size:16px;">close</span> Clear search
+        </a>
+        {% endif %}
+      </div>
+
+      <div style="display:flex;flex-direction:column;">
+        {% for course in courses %}
+        <a href="{% url 'courses:course_detail' course.pk %}" class="catalog-card">
+          <div class="c-img-box">
+            {% if course.thumbnail %}
+              <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+            {% else %}
+              {% if course.category|lower == 'design' %}
+                <div style="width:100%;height:100%;background:linear-gradient(135deg,#003a5c,#0077b6);display:flex;align-items:center;justify-content:center;">
+                  <span class="material-symbols-outlined" style="font-size:64px;color:rgba(255,255,255,0.25);">palette</span>
+                </div>
+              {% elif course.category|lower == 'development' %}
+                <div style="width:100%;height:100%;background:linear-gradient(135deg,#1a0a2e,#3b1060);display:flex;align-items:center;justify-content:center;">
+                  <span class="material-symbols-outlined" style="font-size:64px;color:rgba(255,255,255,0.25);">code</span>
+                </div>
+              {% else %}
+                <div style="width:100%;height:100%;background:linear-gradient(135deg,#1f1a14,#4a2e00);display:flex;align-items:center;justify-content:center;">
+                  <span class="material-symbols-outlined" style="font-size:64px;color:rgba(255,255,255,0.25);">hub</span>
+                </div>
+              {% endif %}
+            {% endif %}
+            <div style="position:absolute;inset:0;background:linear-gradient(to top,#191c22 0%,transparent 55%);"></div>
+          </div>
+
+          <div class="c-info">
+            <h3 class="c-title">{{ course.title }}</h3>
+            <p class="c-desc">{{ course.description|truncatewords:25 }}</p>
+            <p class="c-meta">{{ course.instructor.username }}</p>
+            <div class="c-stats">
+              <span style="font-size:12px;font-weight:700;color:#fbbf24;">{{ course.avg_rating|default:0|floatformat:1 }}</span>
+              <div style="display:flex;">
+                <span class="material-symbols-outlined" style="font-size:14px;color:#fbbf24;font-variation-settings:'FILL' {% if course.avg_rating >= 1 %}1{% else %}0{% endif %};">star</span>
+                <span class="material-symbols-outlined" style="font-size:14px;color:#fbbf24;font-variation-settings:'FILL' {% if course.avg_rating >= 2 %}1{% else %}0{% endif %};">star</span>
+                <span class="material-symbols-outlined" style="font-size:14px;color:#fbbf24;font-variation-settings:'FILL' {% if course.avg_rating >= 3 %}1{% else %}0{% endif %};">star</span>
+                <span class="material-symbols-outlined" style="font-size:14px;color:#fbbf24;font-variation-settings:'FILL' {% if course.avg_rating >= 4 %}1{% else %}0{% endif %};">star</span>
+                <span class="material-symbols-outlined" style="font-size:14px;color:#fbbf24;font-variation-settings:'FILL' {% if course.avg_rating >= 4.5 %}1{% else %}0{% endif %};">star_half</span>
+              </div>
+              <span style="font-size:11px;color:rgba(225,191,184,0.4);">({{ course.ratings.count }})</span>
+            </div>
+
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:12px;">
+              <div>
+                {% if course.status == 'published' %}
+                  <span class="badge">Bestseller</span>
+                {% endif %}
+                <div style="font-size:11px;color:rgba(225,191,184,0.4);">
+                  {{ course.modules.count }} modules • {{ course.category }}
+                </div>
+              </div>
+              <div class="c-price">
+                {% if course.price > 0 %}${{ course.price }}{% else %}Free{% endif %}
+              </div>
+            </div>
+          </div>
+        </a>
+        {% empty %}
+        <div style="text-align:center;padding:80px 20px;border:1px solid rgba(89,65,60,0.2);border-radius:12px;background:#191c22;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(225,191,184,0.15);margin-bottom:16px;display:block;">search_off</span>
+          <h3 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;color:#e1e2ea;margin:0 0 12px;">No pathways found</h3>
+          <p style="font-size:14px;color:rgba(225,191,184,0.55);">Try adjusting your search or filters to find what you're looking for.</p>
+          {% if search_query %}
+          <a href="{% url 'courses:course_catalog' %}" style="display:inline-block;margin-top:20px;padding:10px 24px;background:rgba(255,107,74,0.1);border:1px solid rgba(255,107,74,0.3);border-radius:24px;color:#ff6b4a;font-size:13px;font-weight:700;text-decoration:none;">
+            Browse all courses
+          </a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

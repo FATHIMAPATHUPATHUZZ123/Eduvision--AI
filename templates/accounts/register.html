@@ -1,0 +1,397 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Animations ── */
+  @keyframes blink      { 0%,100%{opacity:0.25} 50%{opacity:1} }
+  @keyframes float      { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  .face-dot { animation: blink 1.6s ease-in-out infinite; }
+  .face-dot:nth-child(2){animation-delay:.25s}
+  .face-dot:nth-child(3){animation-delay:.5s}
+  .face-dot:nth-child(4){animation-delay:.75s}
+  .face-dot:nth-child(5){animation-delay:1s}
+
+  .illus-float{animation:float 5s ease-in-out infinite}
+
+  /* ── Inputs — always visible text ── */
+  .reg-input {
+    width:100%; box-sizing:border-box;
+    padding:12px 14px;
+    background:#1d2026 !important;
+    border:1px solid rgba(89,65,60,0.4);
+    border-radius:10px;
+    font-size:13px; font-family:'Inter',sans-serif;
+    color:#e1e2ea !important; outline:none;
+    -webkit-text-fill-color:#e1e2ea !important;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .reg-input::placeholder{color:rgba(225,191,184,0.3);-webkit-text-fill-color:rgba(225,191,184,0.3)}
+  .reg-input:focus{border-color:#ff6b4a;box-shadow:0 0 0 3px rgba(255,107,74,0.13);background:#222630}
+  .reg-input:-webkit-autofill,
+  .reg-input:-webkit-autofill:hover,
+  .reg-input:-webkit-autofill:focus{
+    -webkit-box-shadow:0 0 0px 1000px #1d2026 inset;
+    -webkit-text-fill-color:#e1e2ea!important;
+    border-color:#ff6b4a;
+    transition:background-color 5000s ease-in-out 0s;
+  }
+  .reg-select {
+    width:100%; box-sizing:border-box;
+    padding:12px 36px 12px 14px;
+    background:#1d2026 !important; appearance:none;
+    border:1px solid rgba(89,65,60,0.4);
+    border-radius:10px;
+    font-size:13px; font-family:'Inter',sans-serif;
+    color:#e1e2ea !important; outline:none; cursor:pointer;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .reg-select:focus{border-color:#ff6b4a;box-shadow:0 0 0 3px rgba(255,107,74,0.13)}
+  .reg-select option{background:#1d2026;color:#e1e2ea}
+
+  /* File Input styling */
+  input[type="file"] {
+    padding: 9px 12px; 
+    cursor: pointer;
+  }
+  input[type="file"]::file-selector-button {
+    background: rgba(255,107,74,0.15);
+    border: 1px solid rgba(255,107,74,0.3);
+    color: #ffb4a3;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Password strength bar */
+  .strength-bar{height:3px;border-radius:3px;transition:width .4s ease,background .4s ease}
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="min-height:calc(100vh - 64px);display:flex;align-items:stretch;">
+
+  <!-- ══════════ LEFT — Illustration ══════════ -->
+  <div style="flex:1;display:none;align-items:center;justify-content:center;padding:48px;background:linear-gradient(145deg,#0d1017,#101319);border-right:1px solid rgba(89,65,60,0.12);position:relative;overflow:hidden;"
+       class="lg:!flex">
+    <div style="position:absolute;top:-10%;left:-10%;width:50%;height:50%;background:rgba(86,217,216,0.06);border-radius:50%;filter:blur(80px);pointer-events:none;"></div>
+    <div style="position:absolute;bottom:-10%;right:-5%;width:45%;height:55%;background:rgba(138,112,255,0.05);border-radius:50%;filter:blur(100px);pointer-events:none;"></div>
+
+    <div style="max-width:420px;text-align:center;">
+      <div class="illus-float" style="margin-bottom:28px;">
+        <svg viewBox="0 0 420 380" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;">
+          <!-- Background Circles -->
+          <circle cx="210" cy="190" r="140" fill="rgba(86,217,216,0.04)" stroke="rgba(86,217,216,0.1)" stroke-width="1.5" stroke-dasharray="10 8"/>
+          <circle cx="210" cy="190" r="100" fill="rgba(86,217,216,0.02)" stroke="rgba(86,217,216,0.06)" stroke-width="1"/>
+          
+          <!-- Central Achievement Badge -->
+          <path d="M210 80 L260 105 V200 L210 225 L160 200 V105 L210 80 Z" fill="#1d2026" stroke="#56d9d8" stroke-width="2.5"/>
+          <path d="M210 95 L245 112 V188 L210 205 L175 188 V112 L210 95 Z" fill="rgba(86,217,216,0.1)"/>
+          
+          <!-- Growing Bars -->
+          <rect x="185" y="150" width="12" height="35" rx="3" fill="#ff6b4a" opacity="0.8">
+            <animate attributeName="height" values="20;35;20" dur="3s" repeatCount="indefinite" />
+            <animate attributeName="y" values="165;150;165" dur="3s" repeatCount="indefinite" />
+          </rect>
+          <rect x="204" y="130" width="12" height="55" rx="3" fill="#56d9d8">
+            <animate attributeName="height" values="30;55;30" dur="4s" repeatCount="indefinite" />
+            <animate attributeName="y" values="155;130;155" dur="4s" repeatCount="indefinite" />
+          </rect>
+          <rect x="223" y="145" width="12" height="40" rx="3" fill="#ffb4a3" opacity="0.8">
+            <animate attributeName="height" values="25;40;25" dur="3.5s" repeatCount="indefinite" />
+            <animate attributeName="y" values="160;145;160" dur="3.5s" repeatCount="indefinite" />
+          </rect>
+
+          <!-- Orbiting Icons -->
+          <g class="illus-float">
+            <!-- Rocket Icon -->
+            <rect x="300" y="120" width="40" height="40" rx="10" fill="#1d2026" stroke="#ff6b4a" stroke-width="1.5"/>
+            <path d="M312 145 L320 130 L328 145 H312Z" fill="#ff6b4a"/>
+            <path d="M316 145 V150 M324 145 V150" stroke="#ff6b4a" stroke-width="1.5"/>
+            
+            <!-- Book Icon -->
+            <rect x="80" y="140" width="40" height="32" rx="6" fill="#1d2026" stroke="#56d9d8" stroke-width="1.5"/>
+            <line x1="88" y1="150" x2="112" y2="150" stroke="#56d9d8" stroke-width="1.5"/>
+            <line x1="88" y1="156" x2="108" y2="156" stroke="#56d9d8" stroke-width="1.5" opacity="0.6"/>
+            <line x1="88" y1="162" x2="104" y2="162" stroke="#56d9d8" stroke-width="1.5" opacity="0.3"/>
+
+            <!-- Brain/AI Icon -->
+            <rect x="190" y="260" width="40" height="40" rx="20" fill="#1d2026" stroke="#ffb4a3" stroke-width="1.5"/>
+            <circle cx="210" cy="280" r="8" fill="none" stroke="#ffb4a3" stroke-width="1.5"/>
+            <path d="M210 272 V288 M202 280 H218" stroke="#ffb4a3" stroke-width="1" stroke-dasharray="2 2"/>
+          </g>
+
+          <!-- Particle Sparkles -->
+          <circle cx="120" cy="100" r="3" fill="#56d9d8" class="face-dot"/>
+          <circle cx="340" cy="220" r="2" fill="#ff6b4a" class="face-dot" style="animation-delay: 0.5s;"/>
+          <circle cx="150" cy="300" r="2.5" fill="#ffb4a3" class="face-dot" style="animation-delay: 1s;"/>
+          <circle cx="300" cy="80" r="2" fill="#56d9d8" class="face-dot" style="animation-delay: 1.5s;"/>
+        </svg>
+      </div>
+
+      <h2 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;color:#e1e2ea;line-height:1.25;margin:0 0 10px;letter-spacing:-0.02em;">
+        Start your journey.<br><span style="color:#ff6b4a;">Join 10,000+ learners.</span>
+      </h2>
+      <p style="font-size:13px;color:rgba(225,191,184,0.45);line-height:1.7;max-width:300px;margin:0 auto 24px;">
+        Create your account in seconds and get instant access to AI-powered learning paths.
+      </p>
+      <div style="display:flex;justify-content:center;gap:28px;">
+        <div style="text-align:center;">
+          <div style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:#ff6b4a;">Free</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.35);margin-top:3px;">Forever</div>
+        </div>
+        <div style="width:1px;background:rgba(89,65,60,0.22);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:#ff6b4a;">50+</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.35);margin-top:3px;">Courses</div>
+        </div>
+        <div style="width:1px;background:rgba(89,65,60,0.22);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:#ff6b4a;">AI</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.35);margin-top:3px;">Certified</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ RIGHT — Register Panel ══════════ -->
+  <div style="flex:1;display:flex;align-items:flex-start;justify-content:center;padding:36px 32px;background:#101319;overflow-y:auto;">
+    <div style="width:100%;max-width:440px;padding-bottom:40px;">
+
+      <!-- Logo -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;">
+        <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#ffb4a3,#ff6b4a);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#3d0600;">school</span>
+        </div>
+        <span style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:800;letter-spacing:-0.02em;color:#e1e2ea;">Eduvision<span style="color:#ff6b4a;">AI</span></span>
+      </div>
+
+      <!-- Heading -->
+      <h1 style="font-family:'Outfit',sans-serif;font-size:clamp(1.45rem,2.8vw,1.8rem);font-weight:800;letter-spacing:-0.03em;color:#e1e2ea;line-height:1.18;margin:0 0 6px;">
+        Create your free account
+      </h1>
+      <p style="font-size:13px;color:rgba(225,191,184,0.45);margin:0 0 24px;line-height:1.6;">
+        Fill in your details below to establish your profile.
+      </p>
+
+      <!-- Error banner -->
+      {% if form.errors %}
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:10px;background:rgba(255,75,75,0.07);border:1px solid rgba(255,75,75,0.22);margin-bottom:18px;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#ff4b4b;flex-shrink:0;margin-top:1px;">warning</span>
+        <div>
+          <p style="font-size:12px;font-weight:700;color:rgba(255,180,163,0.9);margin:0 0 4px;">Please fix the following:</p>
+          <ul style="list-style:disc;padding-left:16px;margin:0;">
+            {% for field,errors in form.errors.items %}
+              {% for error in errors %}
+                <li style="font-size:12px;color:rgba(255,180,163,0.75);">{{ field|title }}: {{ error }}</li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ══════════════════════════════════
+           Credentials Form
+      ══════════════════════════════════ -->
+      <div style="padding:20px;background:#151820;border:1px solid rgba(89,65,60,0.18);border-radius:12px;margin-bottom:6px;">
+        <form method="post" action="{% url 'accounts:signup' %}" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:13px;">
+          {% csrf_token %}
+
+          <!-- 2-col: First & Last Name -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.4);margin-bottom:6px;">First Name</label>
+              <div style="position:relative;">
+            
+                <input type="text" name="first_name" id="id_first_name" required
+                       class="reg-input" placeholder="John"
+                       value="{{ form.first_name.value|default:'' }}">
+              </div>
+            </div>
+            <div>
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.4);margin-bottom:6px;">Last Name</label>
+              <div style="position:relative;">
+                
+                <input type="text" name="last_name" id="id_last_name" required
+                       class="reg-input" placeholder="Doe"
+                       value="{{ form.last_name.value|default:'' }}">
+              </div>
+            </div>
+          </div>
+
+          <!-- Username -->
+          <div>
+            <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.4);margin-bottom:6px;">Username</label>
+            <div style="position:relative;">
+              
+              <input type="text" name="username" id="id_username" required
+                     class="reg-input" placeholder="your_handle"
+                     value="{{ form.username.value|default:'' }}" autocomplete="username">
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.4);margin-bottom:6px;">Email Address</label>
+            <div style="position:relative;">
+              
+              <input type="email" name="email" id="id_email" required
+                     class="reg-input" placeholder="john@example.com"
+                     value="{{ form.email.value|default:'' }}" autocomplete="email">
+            </div>
+          </div>
+
+          <!-- Role -->
+          <div>
+            <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.4);margin-bottom:6px;">I want to join as</label>
+            <div style="position:relative;">
+              
+              <select name="role" id="id_role" required class="reg-select">
+                {% for value, label in form.fields.role.choices %}
+                  <option value="{{ value }}" {% if form.role.value == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <span class="material-symbols-outlined" style="position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:15px;color:rgba(225,191,184,0.25);pointer-events:none;">expand_more</span>
+            </div>
+          </div>
+
+          <!-- Qualification -->
+          <div id="qualification_group" style="display:none;">
+            <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.4);margin-bottom:6px;">Qualification</label>
+            <div style="position:relative;">
+              <input type="text" name="qualification" id="id_qualification"
+                     class="reg-input" placeholder="e.g. PhD in Computer Science"
+                     value="{{ form.qualification.value|default:'' }}">
+            </div>
+          </div>
+
+          <!-- Face Image -->
+          <div>
+            <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.4);margin-bottom:6px;">Face Image</label>
+            <div style="position:relative;">
+              
+              <input type="file" name="face_image" id="id_face_image" accept="image/*" capture="user" class="reg-input">
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.4);margin-bottom:6px;">Password</label>
+            <div style="position:relative;">
+        
+              <input type="password" name="password1" id="id_password1" required
+                     class="reg-input" style="padding-right:42px;" placeholder="Min. 8 characters"
+                     autocomplete="new-password" oninput="checkStrength(this.value)">
+              <button type="button" onclick="togglePw('id_password1','eye1')"
+                      style="position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(225,191,184,0.25);padding:0;display:flex;">
+                <span class="material-symbols-outlined" id="eye1" style="font-size:17px;">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div>
+            <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,191,184,0.4);margin-bottom:6px;">Confirm Password</label>
+            <div style="position:relative;">
+              
+              <input type="password" name="password2" id="id_password2" required
+                     class="reg-input" style="padding-right:42px;" placeholder="Re-enter password"
+                     autocomplete="new-password">
+              <button type="button" onclick="togglePw('id_password2','eye2')"
+                      style="position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(225,191,184,0.25);padding:0;display:flex;">
+                <span class="material-symbols-outlined" id="eye2" style="font-size:17px;">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Terms -->
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+            <input type="checkbox" required style="margin-top:2px;accent-color:#ff6b4a;width:14px;height:14px;flex-shrink:0;">
+            <span style="font-size:11px;color:rgba(225,191,184,0.45);line-height:1.55;">
+              I agree to the <a href="#" style="color:#ff6b4a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Terms of Service</a> and <a href="#" style="color:#ff6b4a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Privacy Policy</a>
+            </span>
+          </label>
+
+          <!-- Submit -->
+          <button type="submit"
+                  style="width:100%;padding:13px;border-radius:10px;background:linear-gradient(135deg,#ffb4a3,#ff6b4a);border:none;color:#3d0600;font-size:13px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:filter .18s,transform .18s;margin-top:2px;"
+                  onmouseover="this.style.filter='brightness(1.08)';this.style.transform='scale(0.98)'"
+                  onmouseout="this.style.filter='';this.style.transform=''">
+            Create Account →
+          </button>
+        </form>
+      </div>
+
+      <!-- Sign in link -->
+      <div style="margin-top:16px;padding:13px;background:#1a1d24;border-radius:10px;text-align:center;">
+        <span style="font-size:13px;color:rgba(225,191,184,0.45);">Already have an account? </span>
+        <a href="{% url 'accounts:login' %}" style="font-size:13px;font-weight:700;color:#ff6b4a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Sign in here</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── Show/hide password ── */
+  function togglePw(inputId, eyeId) {
+    const inp = document.getElementById(inputId);
+    const eye = document.getElementById(eyeId);
+    inp.type  = inp.type === 'password' ? 'text' : 'password';
+    eye.textContent = inp.type === 'password' ? 'visibility' : 'visibility_off';
+  }
+
+  /* ── Password strength ── */
+  function checkStrength(val) {
+    const bar   = document.getElementById('pw-strength-bar');
+    const label = document.getElementById('pw-strength-label');
+    let score = 0;
+    if (val.length >= 8)   score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { w:'0%',   bg:'#ff4b4b', txt:'' },
+      { w:'25%',  bg:'#ff4b4b', txt:'Weak' },
+      { w:'50%',  bg:'#f59e0b', txt:'Fair' },
+      { w:'75%',  bg:'#3b82f6', txt:'Good' },
+      { w:'100%', bg:'#38d6a3', txt:'Strong ✓' },
+    ];
+    const lv = levels[score];
+    bar.style.width = lv.w;
+    bar.style.background = lv.bg;
+    label.textContent = lv.txt;
+    label.style.color = lv.bg;
+  }
+
+  /* ── Toggle Qualification field based on Role ── */
+  document.addEventListener('DOMContentLoaded', function() {
+    const roleSelect = document.getElementById('id_role');
+    const qualGroup = document.getElementById('qualification_group');
+    const qualInput = document.getElementById('id_qualification');
+
+    function toggleQualification() {
+      if (roleSelect && roleSelect.value === 'instructor') {
+        qualGroup.style.display = 'block';
+        qualInput.required = true;
+      } else if (qualGroup) {
+        qualGroup.style.display = 'none';
+        qualInput.required = false;
+      }
+    }
+
+    if (roleSelect) {
+      roleSelect.addEventListener('change', toggleQualification);
+      toggleQualification(); // Run once initially
+    }
+  });
+</script>
+{% endblock %}

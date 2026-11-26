@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}Enrollment Management | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  body > .flex-grow { padding-top: 0 !important; }
+
+  .dash-header {
+    background: #0b0e14;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+    padding: 64px 32px 48px;
+    margin-top: 64px;
+  }
+  
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .filter-btn {
+    padding: 10px 20px;
+    border-radius: 30px;
+    background: #191c22;
+    border: 1px solid rgba(89,65,60,0.2);
+    color: rgba(225,191,184,0.6);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover {
+    border-color: rgba(255,107,74,0.3);
+    color: #e1e2ea;
+  }
+
+  .filter-btn.active {
+    background: linear-gradient(135deg, #ffb4a3, #ff6b4a);
+    color: #3d0600;
+    border: none;
+  }
+
+  .styled-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .styled-table th {
+    text-align: left;
+    padding: 16px 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(225,191,184,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+  }
+  .styled-table td {
+    padding: 20px;
+    color: #e1e2ea;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(89,65,60,0.1);
+  }
+  .styled-table tr:hover td {
+    background: rgba(255,255,255,0.02);
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .status-badge.confirmed { background: rgba(56,214,163,0.1); color: #38d6a3; border: 1px solid rgba(56,214,163,0.3); }
+  .status-badge.pending_payment { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+  .status-badge.requested { background: rgba(138,112,255,0.1); color: #8a70ff; border: 1px solid rgba(138,112,255,0.3); }
+  .status-badge.rejected { background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+
+  .btn-action {
+    background: none;
+    border: 1px solid rgba(89,65,60,0.3);
+    color: rgba(225,191,184,0.6);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-action:hover {
+    border-color: #ffb4a3;
+    color: #ffb4a3;
+  }
+  .btn-action.success:hover {
+    border-color: #38d6a3;
+    color: #38d6a3;
+    background: rgba(56,214,163,0.05);
+  }
+  .btn-action.danger:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+    background: rgba(239,68,68,0.05);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="background:#101319;min-height:100vh;">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div style="max-width:1380px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;color:#e1e2ea;margin:0 0 8px;letter-spacing:-0.02em;">Enrollment Management</h1>
+        <p style="font-size:14px;color:rgba(225,191,184,0.6);">Monitor, confirm, and manage student course enrollments and subscription models.</p>
+      </div>
+      <a href="{% url 'courses:admin_dashboard' %}" style="color:#ffb4a3; font-size:14px; font-weight:700; text-decoration:none; display:flex; align-items:center; gap:8px;">
+        <span class="material-symbols-outlined">arrow_back</span> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div style="max-width:1380px;margin:0 auto;padding:48px 32px 80px;">
+    
+    <!-- Filters and Search -->
+    <div class="filter-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:32px;">
+      <div style="display:flex; gap:12px;">
+        <a href="?status=all{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-btn {% if active_status == 'all' %}active{% endif %}">All Enrollments</a>
+        <a href="?status=confirmed{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-btn {% if active_status == 'confirmed' %}active{% endif %}">Confirmed</a>
+        <a href="?status=requested{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-btn {% if active_status == 'requested' %}active{% endif %}">Requested</a>
+        <a href="?status=pending_payment{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-btn {% if active_status == 'pending_payment' %}active{% endif %}">Pending Payment</a>
+        <a href="?status=rejected{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-btn {% if active_status == 'rejected' %}active{% endif %}">Rejected</a>
+      </div>
+      <form method="get" style="display:flex; gap:8px; align-items:center;">
+        {% if active_status != 'all' %}
+          <input type="hidden" name="status" value="{{ active_status }}">
+        {% endif %}
+        <input type="text" name="search" value="{{ search_query }}" placeholder="Search student or course..." style="background:#191c22; border:1px solid rgba(89,65,60,0.2); border-radius:30px; padding:10px 20px; color:white; font-size:13px; outline:none; width:260px;">
+        <button type="submit" class="filter-btn active" style="border:none; cursor:pointer;">Search</button>
+      </form>
+    </div>
+
+    <!-- Enrollment List -->
+    <div style="background:#191c22;border:1px solid rgba(89,65,60,0.2);border-radius:12px;overflow:hidden;">
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Course Name</th>
+            <th>Enrollment Date</th>
+            <th>Subscription Status</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for enroll in enrollments %}
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:32px; height:32px; border-radius:50%; overflow:hidden; border: 1px solid rgba(255,107,74,0.2); flex-shrink:0;">
+                  <img src="{{ enroll.student.get_profile_picture }}" alt="{{ enroll.student.username }}" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div>
+                  <div style="font-weight:700;">{{ enroll.student.username }}</div>
+                  <div style="font-size:11px; color:rgba(225,191,184,0.4);">{{ enroll.student.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div style="font-weight:700; color:#fff;">{{ enroll.course.title }}</div>
+              <div style="font-size:11px; color:rgba(225,191,184,0.4);">Category: {{ enroll.course.category }}</div>
+            </td>
+            <td style="color:rgba(225,191,184,0.6);">{{ enroll.enrollment_date|date:"M d, Y" }} <span style="font-size:11px; color:rgba(225,191,184,0.3);">at {{ enroll.enrollment_date|date:"H:i" }}</span></td>
+            <td>
+              <span class="status-badge {{ enroll.status }}">{{ enroll.get_status_display }}</span>
+            </td>
+            <td style="text-align:right;">
+              <div style="display:inline-flex; gap:8px; align-items:center;">
+                {% if enroll.status != 'confirmed' %}
+                <form method="post" action="{% url 'courses:admin_enrollment_manage' enroll.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="confirm">
+                  <button type="submit" class="btn-action success" title="Confirm Enrollment">
+                    <span class="material-symbols-outlined" style="font-size:16px;">check_circle</span> Confirm
+                  </button>
+                </form>
+                {% endif %}
+                
+                {% if enroll.status != 'rejected' and enroll.status != 'confirmed' %}
+                <form method="post" action="{% url 'courses:admin_enrollment_manage' enroll.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="reject">
+                  <button type="submit" class="btn-action danger" title="Reject Enrollment">
+                    <span class="material-symbols-outlined" style="font-size:16px;">cancel</span> Reject
+                  </button>
+                </form>
+                {% endif %}
+
+                <form method="post" action="{% url 'courses:admin_enrollment_manage' enroll.pk %}" onsubmit="return confirm('Are you sure you want to permanently delete this enrollment record?');">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete">
+                  <button type="submit" class="btn-action danger" title="Delete Enrollment Record" style="padding:6px 8px;">
+                    <span class="material-symbols-outlined" style="font-size:16px;">delete</span>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" style="text-align:center; padding:60px; color:rgba(225,191,184,0.3);">
+              <span class="material-symbols-outlined" style="font-size:48px; opacity:0.2; display:block; margin-bottom:16px;">assignment_late</span>
+              <div style="font-size:18px; font-weight:700; color:#e1e2ea;">No Enrollments Found</div>
+              <div style="font-size:13px; margin-top:4px;">There are no enrollment records matching your filters.</div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

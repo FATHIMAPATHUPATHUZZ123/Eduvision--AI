@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="payment-container" style="min-height: 90vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%); padding: 3rem 1.5rem; margin-top: 64px;">
+    <div class="payment-wrapper" style="width: 100%; max-width: 950px; display: grid; grid-template-columns: 1fr; gap: 3rem; background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); border-radius: 32px; border: 1px solid rgba(255, 255, 255, 0.08); padding: 3.5rem; box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.6); position: relative; overflow: hidden;">
+        
+        <!-- Decorative Glows -->
+        <div style="position: absolute; top: -10%; left: -10%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%); pointer-events: none; filter: blur(40px);"></div>
+        <div style="position: absolute; bottom: -10%; right: -10%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(236, 72, 153, 0.1) 0%, transparent 70%); pointer-events: none; filter: blur(40px);"></div>
+
+        <!-- Left Column: Checkout Details & Form -->
+        <div style="z-index: 2;">
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+                <a href="{% url 'courses:course_detail' course.pk %}" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); color: #cbd5e1; text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'; this.style.color='white';" onmouseout="this.style.background='rgba(255,255,255,0.05)'; this.style.color='#cbd5e1';">
+                    <span class="material-symbols-outlined" style="font-size: 20px;">arrow_back</span>
+                </a>
+                <div>
+                    <h4 style="text-transform: uppercase; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.2em; color: #818cf8; margin: 0 0 0.25rem;">Secure Checkout</h4>
+                    <h2 style="font-family: 'Outfit', sans-serif; font-size: 2.25rem; font-weight: 800; color: white; margin: 0; line-height: 1.1;">Payment Details</h2>
+                </div>
+            </div>
+
+            <!-- Messages/Alerts -->
+            {% if messages %}
+            <div style="margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                {% for message in messages %}
+                <div style="padding: 1rem 1.25rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #f87171; border-radius: 12px; font-size: 0.875rem; font-weight: 600; display: flex; align-items: center; gap: 0.75rem;">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Form -->
+            <form method="POST" action="{% url 'courses:course_payment' course.pk %}" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                {% csrf_token %}
+                
+                <div>
+                    <label style="display: block; color: #cbd5e1; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem;">Cardholder Name</label>
+                    <input type="text" name="card_name" id="input-card-name" placeholder="John Doe" required autocomplete="off" style="width: 100%; padding: 1rem 1.25rem; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.25); color: white; font-size: 1rem; outline: none; transition: all 0.3s ease; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);" onfocus="this.style.borderColor='#818cf8'; this.style.boxShadow='0 0 0 3px rgba(99, 102, 241, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.3)';" onblur="this.style.borderColor='rgba(255, 255, 255, 0.08)'; this.style.boxShadow='inset 0 2px 4px rgba(0, 0, 0, 0.3)';">
+                </div>
+
+                <div>
+                    <label style="display: block; color: #cbd5e1; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem;">Card Number</label>
+                    <div style="position: relative; display: flex; align-items: center;">
+                        <input type="text" name="card_number" id="input-card-number" placeholder="4000 1234 5678 9010" maxlength="19" required autocomplete="off" style="width: 100%; padding: 1rem 1.25rem 1rem 3.5rem; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.25); color: white; font-size: 1rem; outline: none; transition: all 0.3s ease; letter-spacing: 0.05em; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);" onfocus="this.style.borderColor='#818cf8'; this.style.boxShadow='0 0 0 3px rgba(99, 102, 241, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.3)';" onblur="this.style.borderColor='rgba(255, 255, 255, 0.08)'; this.style.boxShadow='inset 0 2px 4px rgba(0, 0, 0, 0.3)';">
+                        <span class="material-symbols-outlined" style="position: absolute; left: 1.25rem; color: #94a3b8; font-size: 22px;">credit_card</span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div>
+                        <label style="display: block; color: #cbd5e1; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem;">Expiry Date</label>
+                        <input type="text" name="card_expiry" id="input-card-expiry" placeholder="MM/YY" maxlength="5" required autocomplete="off" style="width: 100%; padding: 1rem 1.25rem; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.25); color: white; font-size: 1rem; outline: none; transition: all 0.3s ease; text-align: center; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);" onfocus="this.style.borderColor='#818cf8'; this.style.boxShadow='0 0 0 3px rgba(99, 102, 241, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.3)';" onblur="this.style.borderColor='rgba(255, 255, 255, 0.08)'; this.style.boxShadow='inset 0 2px 4px rgba(0, 0, 0, 0.3)';">
+                    </div>
+                    <div>
+                        <label style="display: block; color: #cbd5e1; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem;">CVV</label>
+                        <input type="password" name="card_cvv" id="input-card-cvv" placeholder="•••" maxlength="3" required autocomplete="off" style="width: 100%; padding: 1rem 1.25rem; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.25); color: white; font-size: 1rem; outline: none; transition: all 0.3s ease; text-align: center; letter-spacing: 0.3em; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);" onfocus="this.style.borderColor='#818cf8'; this.style.boxShadow='0 0 0 3px rgba(99, 102, 241, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.3)';" onblur="this.style.borderColor='rgba(255, 255, 255, 0.08)'; this.style.boxShadow='inset 0 2px 4px rgba(0, 0, 0, 0.3)';">
+                    </div>
+                </div>
+
+                <div style="margin-top: 1rem;">
+                    <button type="submit" style="width: 100%; background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); color: white; border: none; padding: 1.1rem; border-radius: 16px; font-size: 1.125rem; font-weight: 800; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4); text-transform: uppercase; letter-spacing: 0.05em;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 15px 30px -5px rgba(99, 102, 241, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 25px -5px rgba(99, 102, 241, 0.4)';">
+                        Pay ₹{{ course.price }} &amp; Enroll
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right Column: Visual Credit Card and Order Summary -->
+        <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; z-index: 2;">
+            <!-- Credit Card Visualization -->
+            <div style="perspective: 1000px;">
+                <div id="credit-card" style="width: 100%; height: 215px; background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 100%); border-radius: 20px; padding: 1.5rem 2rem; display: flex; flex-direction: column; justify-content: space-between; color: white; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255,0.15); transition: transform 0.6s; transform-style: preserve-3d; position: relative;">
+                    
+                    <!-- Card Front -->
+                    <div id="card-front" style="position: absolute; inset: 0; padding: 1.5rem 2rem; display: flex; flex-direction: column; justify-content: space-between; backface-visibility: hidden;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <!-- Chip icon -->
+                            <div style="width: 48px; height: 36px; background: linear-gradient(135deg, #ffd700 0%, #d4af37 100%); border-radius: 8px; position: relative; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                                <div style="position: absolute; top: 0; left: 25%; width: 1px; height: 100%; background: rgba(0,0,0,0.15);"></div>
+                                <div style="position: absolute; top: 0; left: 50%; width: 1px; height: 100%; background: rgba(0,0,0,0.15);"></div>
+                                <div style="position: absolute; top: 0; left: 75%; width: 1px; height: 100%; background: rgba(0,0,0,0.15);"></div>
+                                <div style="position: absolute; top: 33%; left: 0; width: 100%; height: 1px; background: rgba(0,0,0,0.15);"></div>
+                                <div style="position: absolute; top: 66%; left: 0; width: 100%; height: 1px; background: rgba(0,0,0,0.15);"></div>
+                            </div>
+                            <!-- Card type logo (e.g. Visa mock) -->
+                            <div style="font-weight: 900; font-style: italic; font-size: 1.5rem; letter-spacing: 0.1em; opacity: 0.9;">VISA</div>
+                        </div>
+
+                        <!-- Card Number -->
+                        <div id="card-preview-number" style="font-family: 'Courier New', Courier, monospace; font-size: 1.35rem; letter-spacing: 0.15em; word-spacing: 0.2em; text-align: center; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); font-weight: 700; margin: 1.5rem 0 0.5rem;">
+                            •••• •••• •••• ••••
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                            <div>
+                                <div style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.6); margin-bottom: 2px;">Card Holder</div>
+                                <div id="card-preview-name" style="font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">YOUR NAME</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.6); margin-bottom: 2px;">Expires</div>
+                                <div id="card-preview-expiry" style="font-size: 0.95rem; font-weight: 700; font-family: monospace;">MM/YY</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Back -->
+                    <div id="card-back" style="position: absolute; inset: 0; padding: 1.5rem 0; display: flex; flex-direction: column; justify-content: space-between; backface-visibility: hidden; transform: rotateY(180deg); background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);">
+                        <div style="height: 45px; background: black; width: 100%; margin-top: 0.5rem;"></div>
+                        <div style="padding: 0 2rem; display: flex; justify-content: flex-end; align-items: center; margin-top: 1rem;">
+                            <div style="background: white; color: black; font-family: monospace; font-size: 0.9rem; padding: 0.4rem 0.8rem; border-radius: 4px; text-align: right; letter-spacing: 0.1em; width: 80px; font-weight: bold; border-right: 4px solid #ef4444;">
+                                <span id="card-preview-cvv">•••</span>
+                            </div>
+                        </div>
+                        <div style="padding: 0 2rem; font-size: 0.6rem; color: rgba(255,255,255,0.4); text-align: center; margin-bottom: 0.5rem;">
+                            This is a secure simulation payment card. Eduvision AI keeps details safe.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary Details -->
+            <div style="background: rgba(0, 0, 0, 0.2); border-radius: 20px; padding: 1.75rem; border: 1px solid rgba(255, 255, 255, 0.05);">
+                <h3 style="font-size: 1.125rem; font-weight: 800; color: white; margin-top: 0; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem;">Order Summary</h3>
+                
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center;">
+                    <div style="width: 64px; height: 64px; border-radius: 12px; background: linear-gradient(135deg, #ff6b4a 0%, #ffb4a3 100%); display: flex; align-items: center; justify-content: center; font-size: 24px; color: #3d0600; font-weight: bold;">
+                        {% if course.category|lower == 'design' %}
+                            <span class="material-symbols-outlined">palette</span>
+                        {% elif course.category|lower == 'development' %}
+                            <span class="material-symbols-outlined">code</span>
+                        {% else %}
+                            <span class="material-symbols-outlined">school</span>
+                        {% endif %}
+                    </div>
+                    <div style="flex: 1;">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: white; margin: 0; line-height: 1.2;">{{ course.title }}</h4>
+                        <span style="font-size: 0.75rem; color: #94a3b8;">{{ course.category }} • {{ course.get_level_display }}</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #94a3b8;">Original Price</span>
+                        <span style="color: white; font-weight: 600;">₹{{ course.price }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #94a3b8;">Tax (GST 18%)</span>
+                        <span style="color: #10b981; font-weight: 600;">Included</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 0.75rem; margin-top: 0.25rem;">
+                        <span style="color: white; font-weight: 800;">Total Amount</span>
+                        <span style="color: #818cf8; font-weight: 800; font-size: 1.35rem;">₹{{ course.price }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trust badge -->
+            <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: #94a3b8; font-size: 0.85rem;">
+                <span class="material-symbols-outlined" style="color: #10b981; font-size: 18px;">shield_with_heart</span>
+                Secure checkout with end-to-end encryption.
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const inputName = document.getElementById('input-card-name');
+        const inputNumber = document.getElementById('input-card-number');
+        const inputExpiry = document.getElementById('input-card-expiry');
+        const inputCvv = document.getElementById('input-card-cvv');
+
+        const previewName = document.getElementById('card-preview-name');
+        const previewNumber = document.getElementById('card-preview-number');
+        const previewExpiry = document.getElementById('card-preview-expiry');
+        const previewCvv = document.getElementById('card-preview-cvv');
+
+        const creditCard = document.getElementById('credit-card');
+
+        // Cardholder Name Update
+        inputName.addEventListener('input', (e) => {
+            const name = e.target.value.trim().toUpperCase();
+            previewName.textContent = name || 'YOUR NAME';
+        });
+
+        // Card Number Formatting & Update
+        inputNumber.addEventListener('input', (e) => {
+            let number = e.target.value.replace(/\D/g, ''); // Digits only
+            
+            // Limit to 16 digits
+            if (number.length > 16) {
+                number = number.substr(0, 16);
+            }
+
+            // Group in 4s
+            let formatted = '';
+            for (let i = 0; i < number.length; i++) {
+                if (i > 0 && i % 4 === 0) {
+                    formatted += ' ';
+                }
+                formatted += number[i];
+            }
+            e.target.value = formatted;
+
+            // Update preview
+            let preview = formatted;
+            const remaining = 16 - number.length;
+            
+            // Append bullets for remaining digits
+            let bullets = '';
+            for (let i = 0; i < remaining; i++) {
+                if ((number.length + i) > 0 && (number.length + i) % 4 === 0) {
+                    bullets += ' ';
+                }
+                bullets += '•';
+            }
+            previewNumber.textContent = (preview + bullets) || '•••• •••• •••• ••••';
+        });
+
+        // Card Expiry Formatting & Update
+        inputExpiry.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.length > 4) {
+                val = val.substr(0, 4);
+            }
+            
+            if (val.length >= 3) {
+                val = val.substr(0, 2) + '/' + val.substr(2);
+            } else if (val.length === 2 && e.inputType !== 'deleteContentBackward') {
+                val = val + '/';
+            }
+            
+            e.target.value = val;
+            previewExpiry.textContent = val || 'MM/YY';
+        });
+
+        // CVV Update and Flip Animation
+        inputCvv.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.length > 3) {
+                val = val.substr(0, 3);
+            }
+            e.target.value = val;
+            
+            let preview = '';
+            for (let i = 0; i < val.length; i++) {
+                preview += '•';
+            }
+            previewCvv.textContent = preview || '•••';
+        });
+
+        // Flip Card on CVV focus/blur
+        inputCvv.addEventListener('focus', () => {
+            creditCard.style.transform = 'rotateY(180deg)';
+        });
+
+        inputCvv.addEventListener('blur', () => {
+            creditCard.style.transform = 'rotateY(0deg)';
+        });
+    });
+</script>
+
+<style>
+    /* Styling to support grid layout responsive behaviors in base styles */
+    @media (min-width: 1024px) {
+        .payment-wrapper {
+            grid-template-columns: 1.1fr 0.9fr !important;
+        }
+    }
+</style>
+{% endblock %}

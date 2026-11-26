@@ -1,0 +1,22 @@
+{
+  "questions": [
+    {
+      "question_no": 1,
+      "question": "Explain the three main service models of Cloud Computing (IaaS, PaaS, SaaS).",
+      "expected_answer": "Infrastructure as a Service (IaaS) provides virtualized computing resources like VMs, storage, and networks (e.g., AWS EC2). Platform as a Service (PaaS) provides runtime environments and tools for developers to build applications without managing infrastructure (e.g., Heroku). Software as a Service (SaaS) delivers fully functional software over the internet (e.g., Google Workspace).",
+      "max_marks": 25
+    },
+    {
+      "question_no": 2,
+      "question": "Differentiate between Public, Private, and Hybrid Cloud deployment models.",
+      "expected_answer": "Public cloud is owned by third-party providers and shared with other tenants over the internet. Private cloud is dedicated solely to a single organization. Hybrid cloud combines public and private clouds, allowing data and apps to be shared between them.",
+      "max_marks": 25
+    },
+    {
+      "question_no": 3,
+      "question": "What is Auto-Scaling and why is it important in the cloud?",
+      "expected_answer": "Auto-Scaling dynamically adjusts the number of active servers or computing resources in response to changing application traffic. It is important because it ensures high availability, improves fault tolerance, and optimizes costs by running only necessary resources.",
+      "max_marks": 30
+    }
+  ]
+}

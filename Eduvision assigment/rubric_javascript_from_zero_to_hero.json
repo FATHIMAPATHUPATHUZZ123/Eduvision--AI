@@ -1,0 +1,29 @@
+{
+  "course": "JavaScript: From Zero to Hero",
+  "questions": [
+    {
+      "question_no": 1,
+      "question": "Explain the difference between var, let, and const in JavaScript.",
+      "expected_answer": "var is function-scoped and can be re-declared and updated. let is block-scoped, can be updated but not re-declared. const is block-scoped and cannot be updated or re-declared after initial assignment. Modern JavaScript prefers let and const over var to avoid unintended hoisting and scope issues.",
+      "max_marks": 20
+    },
+    {
+      "question_no": 2,
+      "question": "What is a Promise in JavaScript and how does async/await relate to it?",
+      "expected_answer": "A Promise is an object that represents the eventual completion or failure of an asynchronous operation. It has three states: pending, fulfilled, and rejected. async/await is syntactic sugar built on top of Promises — an async function always returns a Promise, and await pauses execution inside the function until the Promise resolves, making asynchronous code look synchronous and easier to read.",
+      "max_marks": 20
+    },
+    {
+      "question_no": 3,
+      "question": "Describe DOM manipulation and give an example of how JavaScript interacts with HTML.",
+      "expected_answer": "DOM (Document Object Model) manipulation means using JavaScript to dynamically read or change the structure, style, and content of HTML elements. For example, document.getElementById('btn') selects an element, and element.innerHTML = 'Hello' changes its content. Event listeners like addEventListener allow JavaScript to respond to user actions such as clicks or key presses.",
+      "max_marks": 20
+    },
+    {
+      "question_no": 4,
+      "question": "What is the difference between == and === in JavaScript? Why does it matter?",
+      "expected_answer": "== performs loose equality comparison and does type coercion, meaning it converts types before comparing (e.g., 0 == '0' is true). === performs strict equality and checks both value and type without coercion (e.g., 0 === '0' is false). Using === is considered best practice because it avoids unexpected bugs caused by implicit type conversion.",
+      "max_marks": 20
+    }
+  ]
+}

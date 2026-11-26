@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}System Audit Logs | Eduvision AI Command Center{% endblock %}
+
+{% block extra_head %}
+<style>
+  body > .flex-grow { padding-top: 0 !important; }
+
+  .logs-container {
+    background: #0b0e14;
+    min-height: 100vh;
+    color: #e1e2ea;
+  }
+
+  .dash-header {
+    background: #0b0e14;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+    padding: 64px 32px 48px;
+    margin-top: 64px;
+  }
+  
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .filter-btn {
+    padding: 10px 20px;
+    border-radius: 30px;
+    background: #191c22;
+    border: 1px solid rgba(89,65,60,0.2);
+    color: rgba(225,191,184,0.6);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover {
+    border-color: rgba(255,107,74,0.3);
+    color: #e1e2ea;
+  }
+
+  .filter-btn.active {
+    background: linear-gradient(135deg, #ffb4a3, #ff6b4a);
+    color: #3d0600;
+    border: none;
+  }
+
+  /* Terminal Style Log Stream */
+  .terminal-box {
+    background: #07090e;
+    border: 1px solid rgba(138, 112, 255, 0.15);
+    border-radius: 16px;
+    padding: 24px;
+    font-family: 'Consolas', 'Courier New', Courier, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    height: calc(100vh - 280px);
+    overflow-y: auto;
+    box-shadow: inset 0 4px 20px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .terminal-box::-webkit-scrollbar {
+    width: 8px;
+  }
+  .terminal-box::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.3);
+  }
+  .terminal-box::-webkit-scrollbar-thumb {
+    background: rgba(138, 112, 255, 0.3);
+    border-radius: 4px;
+  }
+
+  .log-line {
+    display: flex;
+    gap: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.02);
+    padding-bottom: 8px;
+  }
+
+  .log-time {
+    color: #8b949e;
+    flex-shrink: 0;
+  }
+
+  .log-tag {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .log-tag.login { background: rgba(56,214,163,0.15); color: #38d6a3; }
+  .log-tag.failed_login { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .log-tag.payment { background: rgba(59,130,246,0.15); color: #3b82f6; }
+  .log-tag.course { background: rgba(138,112,255,0.15); color: #8a70ff; }
+  .log-tag.user_op { background: rgba(251,191,36,0.15); color: #fbbf24; }
+  .log-tag.security { background: rgba(239,68,68,0.25); color: #f87171; border: 1px solid rgba(239,68,68,0.5); }
+
+  .log-msg {
+    color: #e6edf3;
+    word-break: break-all;
+  }
+
+  .log-ip {
+    color: rgba(225,191,184,0.3);
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="logs-container">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div style="max-width:1380px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;color:#e1e2ea;margin:0 0 8px;letter-spacing:-0.02em;">System Audit Trail</h1>
+        <p style="font-size:14px;color:rgba(225,191,184,0.6);">Stream real-time activities, login attempts, user changes, and critical security warnings.</p>
+      </div>
+      <a href="{% url 'courses:admin_dashboard' %}" style="color:#ffb4a3; font-size:14px; font-weight:700; text-decoration:none; display:flex; align-items:center; gap:8px;">
+        <span class="material-symbols-outlined">arrow_back</span> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div style="max-width:1380px;margin:0 auto;padding:48px 32px 80px;">
+    
+    <!-- Filters -->
+    <div class="filter-bar">
+      <a href="?event_type=" class="filter-btn {% if active_event == 'all' %}active{% endif %}">All Events</a>
+      <a href="?event_type=login" class="filter-btn {% if active_event == 'login' %}active{% endif %}">Logins</a>
+      <a href="?event_type=failed_login" class="filter-btn {% if active_event == 'failed_login' %}active{% endif %}">Failed Attempts</a>
+      <a href="?event_type=user_op" class="filter-btn {% if active_event == 'user_op' %}active{% endif %}">User Actions</a>
+      <a href="?event_type=course" class="filter-btn {% if active_event == 'course' %}active{% endif %}">Course Updates</a>
+      <a href="?event_type=payment" class="filter-btn {% if active_event == 'payment' %}active{% endif %}">Payments</a>
+      <a href="?event_type=security" class="filter-btn {% if active_event == 'security' %}active{% endif %}">Security Alerts</a>
+    </div>
+
+    <!-- Terminal Box -->
+    <div class="terminal-box">
+      <div style="color:rgba(255,255,255,0.2); font-size:11px; margin-bottom:12px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom:8px;">
+        SECURE MONITOR LOG SHELL // ACTIVE SECURITY ENFORCED // {{ logs.count }} RECORDED ENTRIES
+      </div>
+      
+      {% for log in logs %}
+      <div class="log-line">
+        <span class="log-time">[{{ log.created_at|date:"Y-m-d H:i:s" }}]</span>
+        <span class="log-tag {{ log.event_type }}">{{ log.get_event_type_display }}</span>
+        <span class="log-msg">
+          {{ log.message }}
+          {% if log.user %}
+            <span style="color:rgba(138, 112, 255, 0.6); font-size:11px; font-weight:700;">({{ log.user.username }})</span>
+          {% endif %}
+        </span>
+        <span class="log-ip">{{ log.ip_address|default:"127.0.0.1" }}</span>
+      </div>
+      {% empty %}
+      <div style="color:rgba(255,255,255,0.2); text-align:center; padding:100px 0;">
+        [ NO SYSTEM AUDIT ENTRIES FOUND FOR FILTER STATE ]
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

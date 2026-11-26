@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  body > .flex-grow { padding-top: 0 !important; }
+
+  .dash-header {
+    background: #0b0e14;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+    padding: 64px 32px 48px;
+    margin-top: 64px;
+  }
+  
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .filter-btn {
+    padding: 10px 20px;
+    border-radius: 30px;
+    background: #191c22;
+    border: 1px solid rgba(89,65,60,0.2);
+    color: rgba(225,191,184,0.6);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover {
+    border-color: rgba(255,107,74,0.3);
+    color: #e1e2ea;
+  }
+
+  .filter-btn.active {
+    background: linear-gradient(135deg, #ffb4a3, #ff6b4a);
+    color: #3d0600;
+    border: none;
+  }
+
+  .styled-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .styled-table th {
+    text-align: left;
+    padding: 16px 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(225,191,184,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+  }
+  .styled-table td {
+    padding: 20px;
+    color: #e1e2ea;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(89,65,60,0.1);
+  }
+  .styled-table tr:hover td {
+    background: rgba(255,255,255,0.02);
+  }
+
+  .role-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .role-badge.student { background: rgba(56,189,248,0.1); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }
+  .role-badge.instructor { background: rgba(138,112,255,0.1); color: #8a70ff; border: 1px solid rgba(138,112,255,0.3); }
+  .role-badge.admin { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+
+  .btn-action {
+    background: none;
+    border: 1px solid rgba(89,65,60,0.3);
+    color: rgba(225,191,184,0.6);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-action:hover {
+    border-color: #ffb4a3;
+    color: #ffb4a3;
+  }
+  .btn-action.danger:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="background:#101319;min-height:100vh;">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div style="max-width:1380px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;color:#e1e2ea;margin:0 0 8px;letter-spacing:-0.02em;">User Management</h1>
+        <p style="font-size:14px;color:rgba(225,191,184,0.6);">Oversee all registered students, instructors, and administrators.</p>
+      </div>
+      <a href="{% url 'courses:admin_dashboard' %}" style="color:#ffb4a3; font-size:14px; font-weight:700; text-decoration:none; display:flex; align-items:center; gap:8px;">
+        <span class="material-symbols-outlined">arrow_back</span> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div style="max-width:1380px;margin:0 auto;padding:48px 32px 80px;">
+    
+    <!-- Filters and Search -->
+    <div class="filter-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:32px;">
+      <div style="display:flex; gap:12px;">
+        <a href="?role=all{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-btn {% if active_role == 'all' %}active{% endif %}">All Users</a>
+        <a href="?role=student{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-btn {% if active_role == 'student' %}active{% endif %}">Students</a>
+        <a href="?role=instructor{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-btn {% if active_role == 'instructor' %}active{% endif %}">Instructors</a>
+        <a href="?role=admin{% if search_query %}&search={{ search_query }}{% endif %}" class="filter-btn {% if active_role == 'admin' %}active{% endif %}">Admins</a>
+      </div>
+      <form method="get" style="display:flex; gap:8px; align-items:center;">
+        {% if active_role != 'all' %}
+          <input type="hidden" name="role" value="{{ active_role }}">
+        {% endif %}
+        <input type="text" name="search" value="{{ search_query }}" placeholder="Search username or email..." style="background:#191c22; border:1px solid rgba(89,65,60,0.2); border-radius:30px; padding:10px 20px; color:white; font-size:13px; outline:none; width:260px;">
+        <button type="submit" class="filter-btn active" style="border:none; cursor:pointer;">Search</button>
+      </form>
+    </div>
+
+    <!-- User List -->
+    <div style="background:#191c22;border:1px solid rgba(89,65,60,0.2);border-radius:12px;overflow:hidden;">
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Account Status</th>
+            <th>Staff Privilege</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:32px; height:32px; border-radius:50%; overflow:hidden; border: 1px solid rgba(255,107,74,0.2); flex-shrink:0;">
+                  <img src="{{ u.get_profile_picture }}" alt="{{ u.username }}" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <div>
+                  <div style="font-weight:700;">{{ u.username }}</div>
+                  <div style="font-size:10px; color:rgba(225,191,184,0.3);">ID: {{ u.id }}</div>
+                </div>
+              </div>
+            </td>
+            <td style="color:rgba(225,191,184,0.5);">{{ u.email }}</td>
+            <td>
+              <form method="post" action="{% url 'courses:admin_user_manage' u.pk %}" style="display:inline-flex; align-items:center; gap:4px;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_role">
+                <select name="role" onchange="this.form.submit()" style="background:#101319; color:white; border:1px solid rgba(89,65,60,0.2); border-radius:6px; padding:4px 8px; font-size:12px;">
+                  <option value="student" {% if u.role == 'student' %}selected{% endif %}>Student</option>
+                  <option value="instructor" {% if u.role == 'instructor' %}selected{% endif %}>Instructor</option>
+                  <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+                </select>
+              </form>
+            </td>
+            <td>{{ u.date_joined|date:"M j, Y" }}</td>
+            <td>
+              <form method="post" action="{% url 'courses:admin_user_manage' u.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_active">
+                {% if u.is_active %}
+                  <button type="submit" class="btn-action" style="border-color:#38d6a3; color:#38d6a3; background:rgba(56,214,163,0.05); font-size:11px;">Active</button>
+                {% else %}
+                  <button type="submit" class="btn-action danger" style="border-color:#ef4444; color:#ef4444; background:rgba(239,68,68,0.05); font-size:11px;">Suspended</button>
+                {% endif %}
+              </form>
+            </td>
+            <td>
+              <form method="post" action="{% url 'courses:admin_user_toggle_staff' u.pk %}" style="display:inline;">
+                {% csrf_token %}
+                {% if u.is_staff %}
+                  <button type="submit" class="btn-action" style="border-color:var(--admin-purple); color:var(--admin-purple); background:rgba(138,112,255,0.05);">Revoke Staff</button>
+                {% else %}
+                  <button type="submit" class="btn-action">Grant Staff</button>
+                {% endif %}
+              </form>
+            </td>
+            <td style="text-align:right;">
+              {% if u.pk != request.user.pk %}
+              <form method="post" action="{% url 'courses:admin_user_manage' u.pk %}" onsubmit="return confirm('Are you sure you want to permanently delete user {{ u.username }}? This cannot be undone.');" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <button type="submit" class="btn-action danger" style="border-color:#ef4444; color:#ef4444;">
+                  <span class="material-symbols-outlined" style="font-size:14px; vertical-align:middle;">delete</span>
+                </button>
+              </form>
+              {% else %}
+              <span style="font-size:11px; color:rgba(225,191,184,0.3);">You (Self)</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" style="text-align:center; padding:48px; color:rgba(225,191,184,0.4);">No users found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

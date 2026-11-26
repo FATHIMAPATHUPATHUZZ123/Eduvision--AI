@@ -1,0 +1,29 @@
+{
+  "course": "Python Programming Masterclass",
+  "questions": [
+    {
+      "question_no": 1,
+      "question": "Explain the difference between a list and a tuple in Python.",
+      "expected_answer": "A list is mutable, meaning it can be changed after creation, and uses square brackets []. A tuple is immutable, meaning it cannot be changed once created, and uses parentheses (). Lists are suitable for collections that need modification; tuples for fixed data.",
+      "max_marks": 20
+    },
+    {
+      "question_no": 2,
+      "question": "What is exception handling in Python and why is it important?",
+      "expected_answer": "Exception handling allows the program to handle runtime errors gracefully using try, except, else, and finally blocks. It prevents the program from crashing unexpectedly and allows developers to respond to errors in a controlled manner.",
+      "max_marks": 20
+    },
+    {
+      "question_no": 3,
+      "question": "Describe the concept of Object-Oriented Programming (OOP) in Python.",
+      "expected_answer": "OOP is a programming paradigm that organizes software design around objects and classes. The four key principles are Encapsulation (hiding internal state), Inheritance (a child class deriving from a parent), Polymorphism (same interface, different behavior), and Abstraction (hiding implementation details).",
+      "max_marks": 20
+    },
+    {
+      "question_no": 4,
+      "question": "What is the purpose of the __init__ method in Python classes?",
+      "expected_answer": "The __init__ method is a constructor that is automatically called when a new instance of a class is created. It is used to initialize the object's attributes and set up the initial state of the object. The 'self' parameter refers to the instance being created.",
+      "max_marks": 20
+    }
+  ]
+}

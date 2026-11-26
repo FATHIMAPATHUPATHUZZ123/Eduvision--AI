@@ -1,0 +1,538 @@
+{% extends 'base.html' %}
+
+{% block title %}Eduvision AI | Reimagine Your Career{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Reset base main padding for full-bleed layout ── */
+  body > .flex-grow { padding-top: 0 !important; }
+
+  /* ── Category pill ── */
+  .cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 50px;
+    border: 1px solid rgba(89,65,60,0.28);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(225,191,184,0.65);
+    background: #1a1d24;
+    text-decoration: none;
+    transition: all 0.18s;
+  }
+  .cat-pill:hover {
+    background: rgba(255,107,74,0.1);
+    border-color: rgba(255,107,74,0.3);
+    color: #ff6b4a;
+  }
+
+  /* ── Smooth tab underline ── */
+  .tab-btn {
+    position: relative;
+    padding-bottom: 12px;
+    color: rgba(225,226,234,0.5);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s;
+    background: none;
+    border: none;
+  }
+  .tab-btn::after {
+    content:'';
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height:2px;
+    background:#ff6b4a;
+    transform:scaleX(0);
+    transition:transform 0.22s ease;
+    border-radius:2px;
+  }
+  .tab-btn.active { color:#e1e2ea; }
+  .tab-btn.active::after { transform:scaleX(1); }
+  .tab-btn:hover { color:#e1e2ea; }
+
+  /* ── Course card ── */
+  .c-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+  }
+  .c-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+  }
+  .c-card img { transition: transform 0.45s ease; }
+  .c-card:hover img { transform: scale(1.04); }
+
+  /* ── Feature bullet ── */
+  .feat-item {
+    display:flex; align-items:center; gap:10px;
+    font-size:13px; font-weight:600; color:#e1e2ea;
+  }
+  .feat-item .feat-icon {
+    width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    background:rgba(255,107,74,0.18);
+  }
+  .feat-item .feat-icon .material-symbols-outlined { font-size:15px; color:#ff6b4a; }
+  .feat-item span.hl { color:#ff6b4a; }
+
+  /* ── Hero mosaic ── */
+  .mosaic-cell {
+    border-radius:14px;
+    overflow:hidden;
+    position:relative;
+  }
+  .mosaic-cell img { width:100%; height:100%; object-fit:cover; display:block; }
+
+  /* ── Scrollbar custom ── */
+  .tab-scroll::-webkit-scrollbar { height:0; }
+
+  /* ── Fade in ── */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(22px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .fu  { animation:fadeUp 0.5s ease both; }
+  .fu1 { animation-delay:0.06s; }
+  .fu2 { animation-delay:0.14s; }
+  .fu3 { animation-delay:0.22s; }
+  .fu4 { animation-delay:0.30s; }
+</style>
+{% endblock %}
+
+{% block full_content %}
+
+<!-- ═══════════════════════════════════════════════
+     NAV — clean, no search bar
+═══════════════════════════════════════════════ -->
+<nav style="position:fixed;top:0;width:100%;z-index:50;background:rgba(16,19,25,0.96);backdrop-filter:blur(20px);border-bottom:1px solid rgba(89,65,60,0.18);">
+  <div style="max-width:1380px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px;">
+
+    <!-- Logo -->
+    <a href="/" style="text-decoration:none;display:flex;align-items:center;gap:8px;">
+      <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#ffb4a3,#ff6b4a);display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:17px;color:#3d0600;">school</span>
+      </div>
+      <span style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:800;letter-spacing:-0.03em;color:#e1e2ea;">
+        Eduvision<span style="color:#ff6b4a;">AI</span>
+      </span>
+    </a>
+
+    <!-- Centre nav links -->
+    <div style="display:flex;align-items:center;gap:36px;" class="hidden lg:flex">
+      <a href="/" style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#ff6b4a;text-decoration:none;position:relative;padding-bottom:4px;">
+        Home
+        <span style="position:absolute;bottom:0;left:0;right:0;height:2px;background:#ff6b4a;border-radius:2px;"></span>
+      </a>
+      <a href="{% url 'courses:course_catalog' %}" style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,226,234,0.6);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#e1e2ea'" onmouseout="this.style.color='rgba(225,226,234,0.6)'">Pathways</a>
+      <a href="#" style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,226,234,0.6);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#e1e2ea'" onmouseout="this.style.color='rgba(225,226,234,0.6)'">Certifications</a>
+      <a href="#" style="font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(225,226,234,0.6);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#e1e2ea'" onmouseout="this.style.color='rgba(225,226,234,0.6)'">Live Sessions</a>
+    </div>
+
+    <!-- Right actions -->
+    <div style="display:flex;align-items:center;gap:16px;">
+      {% if user.is_authenticated %}
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ffb4a3,#ff6b4a);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#3d0600;">
+            {{ user.username|first|upper }}
+          </div>
+          <span style="font-size:12px;font-weight:600;color:rgba(225,226,234,0.7);" class="hidden md:block">{{ user.username }}</span>
+          <form method="post" action="{% url 'accounts:logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" style="background:none;border:1px solid rgba(89,65,60,0.35);border-radius:6px;padding:7px 14px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(225,226,234,0.5);cursor:pointer;transition:all 0.2s;" onmouseover="this.style.color='#ff6b4a';this.style.borderColor='rgba(255,107,74,0.4)'" onmouseout="this.style.color='rgba(225,226,234,0.5)';this.style.borderColor='rgba(89,65,60,0.35)'">Sign Out</button>
+          </form>
+        </div>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(225,226,234,0.7);text-decoration:none;padding:8px 18px;border:1px solid rgba(89,65,60,0.35);border-radius:8px;transition:all 0.2s;" onmouseover="this.style.color='#e1e2ea';this.style.borderColor='rgba(225,226,234,0.4)'" onmouseout="this.style.color='rgba(225,226,234,0.7)';this.style.borderColor='rgba(89,65,60,0.35)'">Log In</a>
+        <a href="{% url 'accounts:signup' %}" style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#3d0600;text-decoration:none;padding:8px 22px;border-radius:8px;background:linear-gradient(135deg,#ffb4a3,#ff6b4a);transition:transform 0.18s,filter 0.18s;" onmouseover="this.style.filter='brightness(1.08)';this.style.transform='scale(0.97)'" onmouseout="this.style.filter='';this.style.transform=''">Join Free</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     HERO — Dark panel + right mosaic (image 1 style)
+═══════════════════════════════════════════════ -->
+<section style="padding-top:64px;background:#101319;">
+  <div style="max-width:1380px;margin:0 auto;padding:56px 32px 64px;">
+    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; max-width:900px; margin:0 auto;">
+
+      <!-- LEFT: Text content -->
+      <div class="fu">
+        <!-- Label -->
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:50px;background:rgba(255,107,74,0.1);border:1px solid rgba(255,107,74,0.2);margin-bottom:22px;">
+          <span style="width:6px;height:6px;border-radius:50%;background:#ff6b4a;animation:pulse 2s infinite;"></span>
+          <span style="font-size:10px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:#ff6b4a;">AI-Powered Learning Platform</span>
+        </div>
+
+        <!-- Headline -->
+        <h1 style="font-family:'Outfit',sans-serif;font-size:clamp(2rem,3.5vw,3rem);font-weight:800;line-height:1.12;letter-spacing:-0.03em;color:#e1e2ea;margin:0 0 18px;" class="fu fu1">
+          Reimagine your career<br>in the <span style="color:#ff6b4a;">AI era</span>
+        </h1>
+
+        <!-- Sub text -->
+        <p style="font-size:14px;line-height:1.75;color:rgba(225,191,184,0.65);max-width:600px;margin:0 auto 30px;" class="fu fu2">
+          Future-proof your skills with Eduvision AI. Get access to a variety of fresh content from real-world experts, adaptive learning paths, and AI-powered certifications.
+        </p>
+
+        <!-- Feature bullets — 4 col centered -->
+        <div style="display:flex; justify-content:center; gap:24px 48px; flex-wrap:wrap; margin-bottom:32px;" class="fu fu3">
+          <div class="feat-item">
+            <div class="feat-icon"><span class="material-symbols-outlined">psychology</span></div>
+            <span><span class="hl">Learn</span> AI and more</span>
+          </div>
+          <div class="feat-item">
+            <div class="feat-icon"><span class="material-symbols-outlined">verified</span></div>
+            <span><span class="hl">Prep</span> for a certification</span>
+          </div>
+          <div class="feat-item">
+            <div class="feat-icon"><span class="material-symbols-outlined">smart_toy</span></div>
+            <span><span class="hl">Practice</span> with AI coaching</span>
+          </div>
+          <div class="feat-item">
+            <div class="feat-icon"><span class="material-symbols-outlined">trending_up</span></div>
+            <span><span class="hl">Advance</span> your career</span>
+          </div>
+        </div>
+
+        <!-- CTA row centered -->
+        <div style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;" class="fu fu4">
+          <a href="{% url 'courses:course_catalog' %}" style="display:inline-block;padding:13px 32px;background:linear-gradient(135deg,#ffb4a3,#ff6b4a);color:#3d0600;font-size:13px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;border-radius:10px;transition:transform 0.18s,filter 0.18s;" onmouseover="this.style.filter='brightness(1.08)';this.style.transform='scale(0.97)'" onmouseout="this.style.filter='';this.style.transform=''">
+            Explore Courses
+          </a>
+          <a href="{% url 'accounts:login' %}" style="display:inline-flex;align-items:center;gap:8px;padding:13px 22px;color:#e1e2ea;font-size:13px;font-weight:700;text-decoration:none;border:1px solid rgba(225,226,234,0.15);border-radius:10px;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(255,107,74,0.4)';this.style.color='#ff6b4a'" onmouseout="this.style.borderColor='rgba(225,226,234,0.15)';this.style.color='#e1e2ea'">
+            <span class="material-symbols-outlined" style="font-size:18px;">play_circle</span> Watch Demo
+          </a>
+        </div>
+
+        <!-- Pricing note -->
+        <p style="margin-top:16px;font-size:11px;color:rgba(255,107,74,0.65);font-weight:600;">
+          Starting Free · Unlock Premium from ₹500/month
+        </p>
+      </div>
+
+
+
+    </div>
+  </div>
+
+  <!-- Bottom fade separator -->
+  <div style="height:2px;background:linear-gradient(to right,transparent,rgba(255,107,74,0.25),transparent);"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     TRUST BAND
+═══════════════════════════════════════════════ -->
+<section style="background:#0d1017;padding:20px 32px;">
+  <div style="max-width:1380px;margin:0 auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 32px;">
+    <span style="font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgba(225,191,184,0.35);">Trusted by learners from</span>
+    <span style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;letter-spacing:-0.02em;color:rgba(225,226,234,0.18);">NEXUS</span>
+    <span style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;letter-spacing:-0.02em;color:rgba(225,226,234,0.18);">QUANTUM</span>
+    <span style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;letter-spacing:-0.02em;color:rgba(225,226,234,0.18);">APEX.IO</span>
+    <span style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;letter-spacing:-0.02em;color:rgba(225,226,234,0.18);">VELOCITY</span>
+    <span style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;letter-spacing:-0.02em;color:rgba(225,226,234,0.18);">ORBITAL</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     COURSE LISTING — tabbed (image 2 style)
+═══════════════════════════════════════════════ -->
+<section style="background:#0f1117;padding:56px 0 64px;">
+  <div style="max-width:1380px;margin:0 auto;padding:0 32px;">
+
+    <!-- Section header -->
+    <h2 style="font-family:'Outfit',sans-serif;font-size:clamp(1.4rem,2.5vw,1.9rem);font-weight:800;letter-spacing:-0.02em;color:#e1e2ea;margin:0 0 6px;">
+      Skills to transform your career and life
+    </h2>
+    <p style="font-size:14px;color:rgba(225,191,184,0.55);margin:0 0 28px;">
+      From critical skills to technical topics, <span style="color:#ff6b4a;">Eduvision AI</span> supports your professional development.
+    </p>
+
+    <!-- Category tabs -->
+    <div style="border-bottom:1px solid rgba(89,65,60,0.25);margin-bottom:32px;overflow-x:auto;" class="tab-scroll">
+      <div style="display:flex;gap:28px;min-width:max-content;" id="tab-row">
+        <button class="tab-btn active" onclick="switchTab(this,'ai')">Artificial Intelligence</button>
+        <button class="tab-btn" onclick="switchTab(this,'python')">Python</button>
+        <button class="tab-btn" onclick="switchTab(this,'webdev')">Web Development</button>
+        <button class="tab-btn" onclick="switchTab(this,'design')">UI/UX Design</button>
+        <button class="tab-btn" onclick="switchTab(this,'marketing')">Digital Marketing</button>
+        <button class="tab-btn" onclick="switchTab(this,'cloud')">Cloud Computing</button>
+      </div>
+    </div>
+
+    <!-- Course cards grid — horizontal row with 4 visible -->
+    <div id="course-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;position:relative;">
+
+      <!-- ── AI Tab cards (default visible) ── -->
+      <div class="c-card tab-content-ai" style="border-radius:12px;overflow:hidden;background:#191c22;border:1px solid rgba(89,65,60,0.2);">
+        <div style="height:155px;overflow:hidden;position:relative;">
+          <img src="https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=500&h=310&fit=crop"
+               alt="AI Engineer" style="width:100%;height:100%;object-fit:cover;"
+               onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#1a0a2e,#3b1060)'">
+          <div style="position:absolute;inset:0;background:linear-gradient(to top,#191c22 0%,transparent 55%);"></div>
+        </div>
+        <div style="padding:14px 16px 16px;">
+          <h4 style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#e1e2ea;line-height:1.4;margin:0 0 6px;">The AI Engineer Course 2026: Complete AI Engineer Bootcamp</h4>
+          <p style="font-size:11px;color:rgba(225,191,184,0.45);margin:0 0 10px;">Dr. Aris Thorne</p>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            <span style="background:rgba(255,107,74,0.15);color:#ff6b4a;font-size:9px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;padding:3px 8px;border-radius:4px;border:1px solid rgba(255,107,74,0.25);">Bestseller</span>
+            <div style="display:flex;align-items:center;gap:3px;">
+              <span class="material-symbols-outlined" style="font-size:13px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span>
+              <span style="font-size:12px;font-weight:700;color:#e1e2ea;">4.6</span>
+              <span style="font-size:11px;color:rgba(225,191,184,0.4);">(19,243)</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:15px;font-weight:800;color:#ff6b4a;">FREE</span>
+            <span style="font-size:12px;color:rgba(225,191,184,0.35);text-decoration:line-through;">₹3,089</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="c-card tab-content-ai" style="border-radius:12px;overflow:hidden;background:#191c22;border:1px solid rgba(89,65,60,0.2);">
+        <div style="height:155px;overflow:hidden;position:relative;">
+          <img src="https://images.unsplash.com/photo-1677756119517-756a188d2d94?w=500&h=310&fit=crop"
+               alt="AI Productivity" style="width:100%;height:100%;object-fit:cover;"
+               onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#002030,#0a3a35)'">
+          <div style="position:absolute;inset:0;background:linear-gradient(to top,#191c22 0%,transparent 55%);"></div>
+        </div>
+        <div style="padding:14px 16px 16px;">
+          <h4 style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#e1e2ea;line-height:1.4;margin:0 0 6px;">AI for Work &amp; Productivity: All-In-One AI Masterclass 2026</h4>
+          <p style="font-size:11px;color:rgba(225,191,184,0.45);margin:0 0 10px;">Sarah Jenkins</p>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:3px;">
+              <span class="material-symbols-outlined" style="font-size:13px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span>
+              <span style="font-size:12px;font-weight:700;color:#e1e2ea;">4.7</span>
+              <span style="font-size:11px;color:rgba(225,191,184,0.4);">(34)</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:15px;font-weight:800;color:#ff6b4a;">FREE</span>
+            <span style="font-size:12px;color:rgba(225,191,184,0.35);text-decoration:line-through;">₹799</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="c-card tab-content-ai" style="border-radius:12px;overflow:hidden;background:#191c22;border:1px solid rgba(89,65,60,0.2);">
+        <div style="height:155px;overflow:hidden;position:relative;">
+          <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=500&h=310&fit=crop"
+               alt="AI Automation" style="width:100%;height:100%;object-fit:cover;"
+               onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#1a0a00,#3b1500)'">
+          <div style="position:absolute;inset:0;background:linear-gradient(to top,#191c22 0%,transparent 55%);"></div>
+          <div style="position:absolute;top:10px;left:10px;display:flex;gap:5px;">
+            <span style="background:rgba(56,214,163,0.15);border:1px solid rgba(56,214,163,0.3);color:#38d6a3;font-size:8.5px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 7px;border-radius:4px;">Hot &amp; New</span>
+          </div>
+        </div>
+        <div style="padding:14px 16px 16px;">
+          <h4 style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#e1e2ea;line-height:1.4;margin:0 0 6px;">All of Automations: n8n, Zapier, Make, Agents Builder</h4>
+          <p style="font-size:11px;color:rgba(225,191,184,0.45);margin:0 0 10px;">Marcus Vane, Elena R.</p>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:3px;">
+              <span class="material-symbols-outlined" style="font-size:13px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span>
+              <span style="font-size:12px;font-weight:700;color:#e1e2ea;">4.6</span>
+              <span style="font-size:11px;color:rgba(225,191,184,0.4);">(40)</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:15px;font-weight:800;color:#ff6b4a;">FREE</span>
+            <span style="font-size:12px;color:rgba(225,191,184,0.35);text-decoration:line-through;">₹1,249</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="c-card tab-content-ai" style="border-radius:12px;overflow:hidden;background:#191c22;border:1px solid rgba(89,65,60,0.2);">
+        <div style="height:155px;overflow:hidden;position:relative;">
+          <img src="https://images.unsplash.com/photo-1655720828018-edd2daec9349?w=500&h=310&fit=crop"
+               alt="AI Coding" style="width:100%;height:100%;object-fit:cover;"
+               onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#100028,#2d0060)'">
+          <div style="position:absolute;inset:0;background:linear-gradient(to top,#191c22 0%,transparent 55%);"></div>
+        </div>
+        <div style="padding:14px 16px 16px;">
+          <h4 style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#e1e2ea;line-height:1.4;margin:0 0 6px;">The Complete AI Coding Course (2025) – Cursor, Claude Code</h4>
+          <p style="font-size:11px;color:rgba(225,191,184,0.45);margin:0 0 10px;">Brendan AI</p>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            <span style="background:rgba(255,107,74,0.15);color:#ff6b4a;font-size:9px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;padding:3px 8px;border-radius:4px;border:1px solid rgba(255,107,74,0.25);">Bestseller</span>
+            <div style="display:flex;align-items:center;gap:3px;">
+              <span class="material-symbols-outlined" style="font-size:13px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span>
+              <span style="font-size:12px;font-weight:700;color:#e1e2ea;">4.4</span>
+              <span style="font-size:11px;color:rgba(225,191,184,0.4);">(2,586)</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:15px;font-weight:800;color:#ff6b4a;">FREE</span>
+            <span style="font-size:12px;color:rgba(225,191,184,0.35);text-decoration:line-through;">₹799</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Python Tab cards (hidden by default) ── -->
+      <div class="c-card tab-content-python" style="display:none;border-radius:12px;overflow:hidden;background:#191c22;border:1px solid rgba(89,65,60,0.2);">
+        <div style="height:155px;background:linear-gradient(135deg,#003a5c,#0077b6);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.25);">code</span>
+        </div>
+        <div style="padding:14px 16px 16px;">
+          <h4 style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#e1e2ea;line-height:1.4;margin:0 0 6px;">Complete Python Bootcamp: Zero to Hero in Python</h4>
+          <p style="font-size:11px;color:rgba(225,191,184,0.45);margin:0 0 10px;">Jose Portilla</p>
+          <div style="display:flex;align-items:center;gap:3px;margin-bottom:10px;"><span class="material-symbols-outlined" style="font-size:13px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span><span style="font-size:12px;font-weight:700;color:#e1e2ea;">4.7</span><span style="font-size:11px;color:rgba(225,191,184,0.4);">(440k)</span></div>
+          <span style="font-size:15px;font-weight:800;color:#ff6b4a;">FREE</span>
+        </div>
+      </div>
+      <div class="c-card tab-content-python" style="display:none;border-radius:12px;overflow:hidden;background:#191c22;border:1px solid rgba(89,65,60,0.2);">
+        <div style="height:155px;background:linear-gradient(135deg,#002244,#0044aa);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.2);">terminal</span>
+        </div>
+        <div style="padding:14px 16px 16px;">
+          <h4 style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#e1e2ea;line-height:1.4;margin:0 0 6px;">Python for Data Science &amp; Machine Learning</h4>
+          <p style="font-size:11px;color:rgba(225,191,184,0.45);margin:0 0 10px;">Dr. Aris Thorne</p>
+          <div style="display:flex;align-items:center;gap:3px;margin-bottom:10px;"><span class="material-symbols-outlined" style="font-size:13px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span><span style="font-size:12px;font-weight:700;color:#e1e2ea;">4.8</span><span style="font-size:11px;color:rgba(225,191,184,0.4);">(122k)</span></div>
+          <span style="font-size:15px;font-weight:800;color:#ff6b4a;">FREE</span>
+        </div>
+      </div>
+      <div class="c-card tab-content-python" style="display:none;border-radius:12px;overflow:hidden;background:#191c22;border:1px solid rgba(89,65,60,0.2);">
+        <div style="height:155px;background:linear-gradient(135deg,#001a33,#003366);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.18);">integration_instructions</span>
+        </div>
+        <div style="padding:14px 16px 16px;">
+          <h4 style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#e1e2ea;line-height:1.4;margin:0 0 6px;">Python Django: Build Web Apps from Scratch</h4>
+          <p style="font-size:11px;color:rgba(225,191,184,0.45);margin:0 0 10px;">Marcus Vane</p>
+          <div style="display:flex;align-items:center;gap:3px;margin-bottom:10px;"><span class="material-symbols-outlined" style="font-size:13px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span><span style="font-size:12px;font-weight:700;color:#e1e2ea;">4.6</span><span style="font-size:11px;color:rgba(225,191,184,0.4);">(58k)</span></div>
+          <span style="font-size:15px;font-weight:800;color:#ff6b4a;">FREE</span>
+        </div>
+      </div>
+      <div class="c-card tab-content-python" style="display:none;border-radius:12px;overflow:hidden;background:#191c22;border:1px solid rgba(89,65,60,0.2);">
+        <div style="height:155px;background:linear-gradient(135deg,#001029,#00205e);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:56px;color:rgba(255,255,255,0.18);">analytics</span>
+        </div>
+        <div style="padding:14px 16px 16px;">
+          <h4 style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#e1e2ea;line-height:1.4;margin:0 0 6px;">Python Automation: Scripts, Bots &amp; Workflows</h4>
+          <p style="font-size:11px;color:rgba(225,191,184,0.45);margin:0 0 10px;">Elena Rodriguez</p>
+          <div style="display:flex;align-items:center;gap:3px;margin-bottom:10px;"><span class="material-symbols-outlined" style="font-size:13px;color:#fbbf24;font-variation-settings:'FILL' 1;">star</span><span style="font-size:12px;font-weight:700;color:#e1e2ea;">4.5</span><span style="font-size:11px;color:rgba(225,191,184,0.4);">(31k)</span></div>
+          <span style="font-size:15px;font-weight:800;color:#ff6b4a;">FREE</span>
+        </div>
+      </div>
+
+      <!-- Next arrow -->
+      <div style="position:absolute;right:-18px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:#1d2026;border:1px solid rgba(89,65,60,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.4);z-index:5;">
+        <span class="material-symbols-outlined" style="font-size:20px;color:#e1e2ea;">chevron_right</span>
+      </div>
+    </div>
+
+    <!-- View all link -->
+    <div style="margin-top:28px;text-align:center;">
+      <a href="{% url 'courses:course_catalog' %}" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#ff6b4a;text-decoration:none;padding:11px 28px;border:1px solid rgba(255,107,74,0.3);border-radius:8px;transition:all 0.2s;" onmouseover="this.style.background='rgba(255,107,74,0.08)'" onmouseout="this.style.background=''">
+        View All Courses
+        <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     CATEGORY PILLS
+═══════════════════════════════════════════════ -->
+<section style="background:#101319;border-top:1px solid rgba(89,65,60,0.15);padding:40px 32px;">
+  <div style="max-width:1380px;margin:0 auto;">
+    <h3 style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:700;color:#e1e2ea;margin:0 0 20px;letter-spacing:-0.01em;">Browse by Focus Area</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      {% url 'courses:course_catalog' as cat_url %}
+      <a href="{{ cat_url }}" class="cat-pill">Data Science &amp; AI</a>
+      <a href="{{ cat_url }}" class="cat-pill">UI/UX Design</a>
+      <a href="{{ cat_url }}" class="cat-pill">Web Development</a>
+      <a href="{{ cat_url }}" class="cat-pill">Business Strategy</a>
+      <a href="{{ cat_url }}" class="cat-pill">Digital Marketing</a>
+      <a href="{{ cat_url }}" class="cat-pill">Personal Dev</a>
+      <a href="{{ cat_url }}" class="cat-pill">Cybersecurity</a>
+      <a href="{{ cat_url }}" class="cat-pill">Cloud Computing</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════ -->
+<footer style="background:#0b0e14;border-top:1px solid rgba(89,65,60,0.12);">
+  <div style="max-width:1380px;margin:0 auto;padding:52px 32px 48px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;">
+
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#ffb4a3,#ff6b4a);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:14px;color:#3d0600;">school</span>
+        </div>
+        <span style="font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;letter-spacing:-0.02em;color:#e1e2ea;">Eduvision<span style="color:#ff6b4a;">AI</span></span>
+      </div>
+      <p style="font-size:12px;line-height:1.75;color:rgba(225,226,234,0.4);max-width:220px;">Illuminating paths for the next generation of digital leaders and creative innovators.</p>
+    </div>
+
+    {% for section_name, links in footer_sections.items %}
+    <div>
+      <h6 style="font-size:9px;font-weight:800;letter-spacing:0.22em;text-transform:uppercase;color:#ff6b4a;margin:0 0 18px;">{{ section_name }}</h6>
+      <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px;">
+        {% for link_text, link_url in links %}
+        <li><a href="{{ link_url }}" style="font-size:12px;color:rgba(225,226,234,0.45);text-decoration:none;transition:color 0.15s;" onmouseover="this.style.color='#ff6b4a'" onmouseout="this.style.color='rgba(225,226,234,0.45)'">{{ link_text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% empty %}
+    <!-- Static footer fallback -->
+    <div>
+      <h6 style="font-size:9px;font-weight:800;letter-spacing:0.22em;text-transform:uppercase;color:#ff6b4a;margin:0 0 18px;">Platform</h6>
+      <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px;">
+        <li><a href="{% url 'courses:course_catalog' %}" style="font-size:12px;color:rgba(225,226,234,0.45);text-decoration:none;" onmouseover="this.style.color='#ff6b4a'" onmouseout="this.style.color='rgba(225,226,234,0.45)'">Browse Pathways</a></li>
+        <li><a href="#" style="font-size:12px;color:rgba(225,226,234,0.45);text-decoration:none;" onmouseover="this.style.color='#ff6b4a'" onmouseout="this.style.color='rgba(225,226,234,0.45)'">Certifications</a></li>
+        <li><a href="#" style="font-size:12px;color:rgba(225,226,234,0.45);text-decoration:none;" onmouseover="this.style.color='#ff6b4a'" onmouseout="this.style.color='rgba(225,226,234,0.45)'">Instructor Portal</a></li>
+      </ul>
+    </div>
+    <div>
+      <h6 style="font-size:9px;font-weight:800;letter-spacing:0.22em;text-transform:uppercase;color:#ff6b4a;margin:0 0 18px;">Company</h6>
+      <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px;">
+        <li><a href="#" style="font-size:12px;color:rgba(225,226,234,0.45);text-decoration:none;" onmouseover="this.style.color='#ff6b4a'" onmouseout="this.style.color='rgba(225,226,234,0.45)'">About Us</a></li>
+        <li><a href="#" style="font-size:12px;color:rgba(225,226,234,0.45);text-decoration:none;" onmouseover="this.style.color='#ff6b4a'" onmouseout="this.style.color='rgba(225,226,234,0.45)'">Careers</a></li>
+        <li><a href="#" style="font-size:12px;color:rgba(225,226,234,0.45);text-decoration:none;" onmouseover="this.style.color='#ff6b4a'" onmouseout="this.style.color='rgba(225,226,234,0.45)'">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h6 style="font-size:9px;font-weight:800;letter-spacing:0.22em;text-transform:uppercase;color:#ff6b4a;margin:0 0 18px;">Legal &amp; Help</h6>
+      <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px;">
+        <li><a href="#" style="font-size:12px;color:rgba(225,226,234,0.45);text-decoration:none;" onmouseover="this.style.color='#ff6b4a'" onmouseout="this.style.color='rgba(225,226,234,0.45)'">Privacy Policy</a></li>
+        <li><a href="#" style="font-size:12px;color:rgba(225,226,234,0.45);text-decoration:none;" onmouseover="this.style.color='#ff6b4a'" onmouseout="this.style.color='rgba(225,226,234,0.45)'">Terms of Service</a></li>
+        <li><a href="#" style="font-size:12px;color:rgba(225,226,234,0.45);text-decoration:none;" onmouseover="this.style.color='#ff6b4a'" onmouseout="this.style.color='rgba(225,226,234,0.45)'">Help Center</a></li>
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div style="border-top:1px solid rgba(89,65,60,0.08);padding:16px 32px;text-align:center;">
+    <p style="font-size:9px;letter-spacing:0.26em;text-transform:uppercase;color:rgba(225,226,234,0.22);margin:0;">© 2026 EDUVISION AI E-LEARNING. ALL RIGHTS RESERVED.</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════
+     TAB SWITCHER JS
+═══════════════════════════════════════════════ -->
+<script>
+  function switchTab(btn, tabKey) {
+    // Update button states
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Show/hide cards
+    const allCards = document.querySelectorAll('[class*="tab-content-"]');
+    allCards.forEach(card => card.style.display = 'none');
+    const active = document.querySelectorAll('.tab-content-' + tabKey);
+    active.forEach(card => card.style.display = 'block');
+
+    // Fallback: if no cards for this tab, show AI cards
+    if (active.length === 0) {
+      document.querySelectorAll('.tab-content-ai').forEach(card => card.style.display = 'block');
+    }
+  }
+</script>
+
+{% endblock %}

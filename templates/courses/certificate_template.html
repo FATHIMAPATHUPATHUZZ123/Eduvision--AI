@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Certificate of Completion - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div style="background: #0f172a; min-height: 100vh; padding: 80px 20px; display: flex; align-items: center; justify-content: center;">
+    
+    <div id="certificate" style="width: 1000px; height: 700px; background: white; position: relative; border: 20px solid #1e293b; padding: 60px; box-shadow: 0 40px 100px rgba(0,0,0,0.5); overflow: hidden;">
+        
+        <!-- Decorative Corners -->
+        <div style="position: absolute; top: 0; left: 0; width: 200px; height: 200px; background: linear-gradient(135deg, #6366f1 0%, transparent 70%); opacity: 0.1;"></div>
+        <div style="position: absolute; bottom: 0; right: 0; width: 200px; height: 200px; background: linear-gradient(-45deg, #a855f7 0%, transparent 70%); opacity: 0.1;"></div>
+
+        <!-- Border Frame -->
+        <div style="position: absolute; inset: 20px; border: 2px solid #e2e8f0;"></div>
+        <div style="position: absolute; inset: 25px; border: 1px solid #e2e8f0;"></div>
+
+        <div style="position: relative; z-index: 10; text-align: center;">
+            <div style="margin-bottom: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
+                <img src="/media/emblem.png" alt="Eduvision AI Logo" style="width: 75px; height: auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));">
+                <h3 style="font-family: 'Outfit', sans-serif; font-size: 22px; color: #6366f1; letter-spacing: 0.3em; text-transform: uppercase; margin: 0;">Eduvision AI</h3>
+                <div style="width: 50px; height: 3px; background: #6366f1; margin: 8px auto 0;"></div>
+            </div>
+
+            <h1 style="font-family: 'Outfit', sans-serif; font-size: 64px; color: #1e293b; margin: 0 0 10px; font-weight: 800; letter-spacing: -0.02em;">CERTIFICATE</h1>
+            <p style="font-size: 18px; color: #64748b; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 50px;">OF COMPLETION</p>
+
+            <p style="font-size: 20px; color: #64748b; margin-bottom: 20px;">This is to certify that</p>
+            <h2 style="font-family: 'Outfit', sans-serif; font-size: 48px; color: #1e293b; margin: 0 0 40px; font-weight: 700; border-bottom: 2px solid #e2e8f0; display: inline-block; padding: 0 40px 10px;">{{ cert.student.get_full_name|upper }}</h2>
+
+            <p style="font-size: 20px; color: #64748b; line-height: 1.6; max-width: 700px; margin: 0 auto 50px;">
+                has successfully completed the online course<br>
+                <strong style="color: #1e293b; font-size: 24px;">"{{ course.title }}"</strong><br>
+                offered by Eduvision AI on <strong>{{ cert.generated_at|date:"F j, Y" }}</strong> with a Grade of <strong style="color: #6366f1; font-size: 24px;">{{ cert.grade }}</strong>.
+            </p>
+
+            <div style="display: flex; justify-content: space-around; margin-top: 60px; align-items: flex-end;">
+                <div style="text-align: center;">
+                    <div style="width: 200px; border-bottom: 1px solid #1e293b; margin-bottom: 10px;"></div>
+                    <p style="font-size: 14px; color: #64748b; margin: 0; font-weight: 600;">INSTRUCTOR</p>
+                    <p style="font-size: 16px; color: #1e293b; margin: 5px 0 0; font-weight: 700;">{{ course.instructor.get_full_name|default:course.instructor.username }}</p>
+                </div>
+
+                <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
+                    <!-- Golden Seal Emblem -->
+                    <img src="/media/emblem.png" alt="Eduvision AI Gold Seal" style="width: 130px; height: auto; margin-bottom: -15px; filter: drop-shadow(0 10px 20px rgba(217,119,6,0.4));">
+                </div>
+
+                <div style="text-align: center;">
+                    <div style="width: 200px; border-bottom: 1px solid #1e293b; margin-bottom: 10px;"></div>
+                    <p style="font-size: 14px; color: #64748b; margin: 0; font-weight: 600;">DIRECTOR</p>
+                    <p style="font-size: 16px; color: #1e293b; margin: 5px 0 0; font-weight: 700;">Eduvision AI Team</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ID Tag -->
+        <div style="position: absolute; bottom: 40px; left: 40px; font-size: 10px; color: #cbd5e1; font-family: monospace;">
+            CERTIFICATE ID: EV-{{ cert.id }}-{{ cert.generated_at|date:"Ymd" }}
+        </div>
+    </div>
+
+    <!-- Download Control -->
+    <div style="position: fixed; bottom: 40px; right: 40px;">
+        <button onclick="downloadPDF()" style="background: white; border: none; padding: 15px 30px; border-radius: 50px; font-weight: 700; color: #1e293b; cursor: pointer; box-shadow: 0 20px 40px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 10px; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+            <span class="material-symbols-outlined">download</span> Download PDF
+        </button>
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    function downloadPDF() {
+        const element = document.getElementById('certificate');
+        const opt = {
+            margin:       0,
+            filename:     'Certificate_{{ cert.student.get_full_name|slugify }}_{{ course.title|slugify }}.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+
+<style media="print">
+    @page {
+        size: landscape;
+        margin: 0;
+    }
+    nav, footer, .navbar, .footer, button { display: none !important; }
+    body, html { margin: 0; padding: 0; background: white !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    #certificate { 
+        box-shadow: none !important; 
+        border: 15px solid #1e293b !important; 
+        position: absolute !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        margin: 0 auto; 
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile | LUMINARY{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="flex flex-col md:flex-row gap-8">
+        <!-- Sidebar / User Info Card -->
+        <div class="md:w-1/4">
+            <div class="glass-panel rounded-3xl p-8 border border-white/5 flex flex-col items-center text-center">
+                <div class="relative mb-6 group">
+                    <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-primary/20 group-hover:border-primary/40 transition-all duration-300">
+                        <img src="{{ user.get_profile_picture }}" alt="Profile Image" class="w-full h-full object-cover">
+
+                    </div>
+                    <div class="absolute -bottom-2 -right-2 bg-primary text-on-primary w-8 h-8 rounded-full flex items-center justify-center shadow-lg">
+                        <span class="material-symbols-outlined text-sm">verified</span>
+                    </div>
+                </div>
+                
+                <h2 class="text-2xl font-bold font-headline text-white mb-1">{{ user.username }}</h2>
+                <span class="text-primary font-label text-[10px] font-bold tracking-[0.2em] uppercase bg-primary/10 px-3 py-1 rounded-full mb-6">
+                    {{ user.get_role_display }}
+                </span>
+
+                <div class="w-full space-y-4 pt-6 border-t border-white/5">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-on-surface-variant">Joined</span>
+                        <span class="text-white font-medium">{{ user.date_joined|date:"M Y" }}</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-on-surface-variant">Account Status</span>
+                        <span class="text-green-400 font-medium">Active</span>
+                    </div>
+                </div>
+
+                <div class="w-full mt-8 pt-6 border-t border-white/5">
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="w-full py-3 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-all font-label text-[10px] font-bold tracking-[0.2em] uppercase flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-sm">logout</span>
+                            Sign Out
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content / Edit Form -->
+        <div class="md:w-3/4">
+            <div class="glass-panel rounded-3xl p-8 border border-white/5">
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold font-headline text-white mb-2">Account Settings</h3>
+                    <p class="text-on-surface-variant text-sm">Manage your profile information and authentication settings.</p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold tracking-[0.1em] text-on-surface-variant uppercase font-label ml-1">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold tracking-[0.1em] text-on-surface-variant uppercase font-label ml-1">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-bold tracking-[0.1em] text-on-surface-variant uppercase font-label ml-1">Email Address</label>
+                        {{ form.email }}
+                    </div>
+
+                    {% if user.role == 'instructor' %}
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-bold tracking-[0.1em] text-on-surface-variant uppercase font-label ml-1">Qualification</label>
+                        {{ form.qualification }}
+                    </div>
+                    {% endif %}
+
+                    <div class="space-y-2 pt-4">
+                        <label class="text-[10px] font-bold tracking-[0.1em] text-on-surface-variant uppercase font-label ml-1">Profile Picture</label>
+                        <div class="mt-2 flex items-center justify-center w-full">
+                            <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-white/10 rounded-xl cursor-pointer hover:border-primary/30 transition-all bg-white/5">
+                                <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                    <span class="material-symbols-outlined text-on-surface-variant mb-2">image</span>
+                                    <p class="text-xs text-on-surface-variant">Click to upload or drag and drop</p>
+                                    <p class="text-[10px] text-on-surface-variant/50 mt-1 uppercase tracking-wider">JPG or PNG (Max. 2MB)</p>
+                                </div>
+                                <input type="file" name="profile_picture" class="hidden" accept="image/*" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-4">
+                        <label class="text-[10px] font-bold tracking-[0.1em] text-on-surface-variant uppercase font-label ml-1">Update Face ID Image</label>
+                        <div class="mt-2 flex items-center justify-center w-full">
+                            <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-white/10 rounded-xl cursor-pointer hover:border-primary/30 transition-all bg-white/5">
+                                <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                    <span class="material-symbols-outlined text-on-surface-variant mb-2">camera_enhance</span>
+                                    <p class="text-xs text-on-surface-variant">Click to upload or drag and drop</p>
+                                    <p class="text-[10px] text-on-surface-variant/50 mt-1 uppercase tracking-wider">JPG or PNG (Max. 5MB)</p>
+                                </div>
+                                <input type="file" name="face_image" class="hidden" accept="image/*" />
+                            </label>
+                        </div>
+                        <p class="text-[10px] text-primary/60 mt-2 italic">* Updating this image will reset your Face ID biometric data.</p>
+                    </div>
+
+                    <div class="pt-8 border-t border-white/5 flex justify-end gap-4">
+                        <button type="reset" class="px-6 py-2.5 rounded-lg font-label text-[10px] font-bold tracking-[0.2em] uppercase text-on-surface-variant hover:text-white transition-all">
+                            Discard Changes
+                        </button>
+                        <button type="submit" class="signature-gradient text-on-primary-container px-8 py-3 rounded-lg font-label text-[10px] font-bold tracking-[0.2em] hover:scale-95 transition-all duration-200 uppercase shadow-lg shadow-primary/10">
+                            Save Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+    }
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: #ffb4a3;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(255, 180, 163, 0.1);
+    }
+</style>
+{% endblock %}

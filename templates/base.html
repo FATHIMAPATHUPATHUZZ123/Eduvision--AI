@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>{% block title %}LUMINARY | Master the Future of Skills{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary": "#003736",
+                        "on-tertiary-fixed": "#002020",
+                        "tertiary": "#56d9d8",
+                        "primary-fixed-dim": "#ffb4a3",
+                        "inverse-surface": "#e1e2ea",
+                        "on-primary": "#630f00",
+                        "surface-container-highest": "#32353b",
+                        "tertiary-fixed": "#76f6f4",
+                        "primary": "#ffb4a3",
+                        "outline": "#a88a83",
+                        "on-tertiary-fixed-variant": "#00504f",
+                        "secondary-fixed-dim": "#ffb4a3",
+                        "on-error": "#690005",
+                        "surface-container-low": "#191c22",
+                        "primary-container": "#ff6b4a",
+                        "primary-fixed": "#ffdad2",
+                        "secondary-container": "#743324",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#2d3037",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-container": "#003939",
+                        "inverse-primary": "#ae3115",
+                        "secondary": "#ffb4a3",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#272a30",
+                        "on-primary-fixed-variant": "#8c1900",
+                        "on-secondary-fixed": "#3b0902",
+                        "surface-bright": "#363940",
+                        "secondary-fixed": "#ffdad2",
+                        "on-primary-container": "#661000",
+                        "on-surface-variant": "#e1bfb8",
+                        "on-background": "#e1e2ea",
+                        "on-secondary": "#571e11",
+                        "surface-container": "#1d2026",
+                        "on-secondary-fixed-variant": "#743324",
+                        "background": "#101319",
+                        "outline-variant": "#59413c",
+                        "surface-tint": "#ffb4a3",
+                        "surface-variant": "#32353b",
+                        "surface-container-lowest": "#0b0e14",
+                        "tertiary-fixed-dim": "#56d9d8",
+                        "on-primary-fixed": "#3d0600",
+                        "on-secondary-container": "#f89e89",
+                        "surface-dim": "#101319",
+                        "on-surface": "#e1e2ea",
+                        "surface": "#101319",
+                        "tertiary-container": "#00acab"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Outfit"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .glass-panel {
+            background: rgba(16, 19, 25, 0.82);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(168, 138, 131, 0.1);
+        }
+
+        .signature-gradient {
+            background: linear-gradient(135deg, #ffb4a3 0%, #ff6b4a 100%);
+        }
+
+        .ghost-border {
+            border: 1px solid rgba(168, 138, 131, 0.15);
+        }
+
+        /* ───── Scrollbar ───── */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #101319; }
+        ::-webkit-scrollbar-thumb { background: #32353b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ffb4a3; }
+
+        .glass-input {
+            background: rgba(43, 46, 51, 0.4);
+            border: 1px solid rgba(168, 138, 131, 0.2);
+            color: #e1e2ea;
+            border-radius: 0.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-input:focus {
+            background: rgba(43, 46, 51, 0.6);
+            border-color: #ffb4a3;
+            box-shadow: 0 0 0 4px rgba(255, 180, 163, 0.1);
+            outline: none;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #ffb4a3 0%, #ff6b4a 100%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-gradient:hover {
+            transform: scale(0.97) translateY(-1px);
+            filter: brightness(1.1);
+        }
+
+        @keyframes animate-fade-in {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: animate-fade-in 0.4s ease-out forwards;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary-container/30 antialiased min-h-screen flex flex-col">
+
+    {# ── If a child uses full_content, it owns the entire page (nav + footer) ── #}
+    {% block full_content %}
+
+    <!-- TopNavBar (default — used by all non-landing pages) -->
+    <nav class="fixed top-0 w-full z-50 bg-[#101319]/80 backdrop-blur-xl border-b border-outline-variant/5">
+        <div class="flex justify-between items-center px-12 py-5 max-w-[1440px] mx-auto w-full">
+            <a href="/" class="text-xl font-bold tracking-tighter text-[#e1e2ea] font-headline">Eduvision<span class="text-[#ff6b4a]">AI</span></a>
+            
+            <div class="hidden lg:flex items-center space-x-12">
+                <a href="/" class="text-[10px] font-bold tracking-[0.2em] text-primary uppercase font-label">Home</a>
+                <a href="{% url 'courses:course_catalog' %}" class="text-[10px] font-bold tracking-[0.2em] text-on-surface-variant hover:text-white transition-colors uppercase font-label">Pathways</a>
+                {% if user.is_authenticated and user.role == 'student' %}
+                <a href="{% url 'courses:student_complaint_list' %}" class="text-[10px] font-bold tracking-[0.2em] text-on-surface-variant hover:text-white transition-colors uppercase font-label">Support</a>
+                {% endif %}
+            </div>
+
+            <div class="flex items-center space-x-8">
+                {% if user.is_authenticated %}
+                    <div class="flex items-center gap-4">
+                        {% if user.role == 'admin' or user.is_superuser %}
+                            <a href="{% url 'courses:admin_dashboard' %}" class="text-[10px] font-bold tracking-[0.2em] text-[#ffb4a3] hover:text-white transition-colors uppercase font-label border border-[#ffb4a3]/30 px-3 py-1 rounded">Admin Panel</a>
+                        {% endif %}
+                        <!-- Notifications Bell Dropdown -->
+                        <div class="relative" id="notification-dropdown-container">
+                            <button id="notification-bell-btn" class="relative w-10 h-10 rounded-xl border border-white/5 bg-white/5 flex items-center justify-center text-on-surface-variant hover:text-white transition-all duration-300">
+                                <span class="material-symbols-outlined">notifications</span>
+                                <!-- Badge -->
+                                <span id="nav-badge" class="nav-notification-badge absolute -top-1.5 -right-1.5 bg-primary text-on-primary text-[9px] font-bold w-5 h-5 rounded-full flex items-center justify-center {% if user.unread_notifications_count == 0 %}hidden{% endif %}">
+                                    {{ user.unread_notifications_count }}
+                                </span>
+                            </button>
+                            
+                            <!-- Dropdown Menu -->
+                            <div id="notification-dropdown-menu" class="hidden absolute right-0 mt-3 w-80 glass-panel rounded-2xl border border-white/10 shadow-2xl z-50 overflow-hidden">
+                                <div class="p-4 border-b border-white/5 flex justify-between items-center bg-[#101319]/90">
+                                    <span class="text-xs font-bold tracking-wider uppercase font-headline text-white">Notifications</span>
+                                    {% if user.unread_notifications_count > 0 %}
+                                        <a href="{% url 'accounts:mark_all_notifications_read' %}" class="text-[9px] font-bold tracking-wider text-primary hover:text-white uppercase">Mark read</a>
+                                    {% endif %}
+                                </div>
+                                <div class="max-h-64 overflow-y-auto divide-y divide-white/5" id="nav-notifications-list">
+                                    {% if user.recent_notifications %}
+                                        {% for notification in user.recent_notifications %}
+                                            <a href="{% url 'accounts:notifications' %}" id="nav-noti-{{ notification.pk }}" class="block p-4 hover:bg-white/5 transition-colors {% if not notification.is_read %}bg-primary/5{% endif %}">
+                                                <div class="flex gap-3">
+                                                    <div class="w-2 h-2 rounded-full mt-1.5 shrink-0 {% if not notification.is_read %}signature-gradient unread-dot{% else %}bg-transparent{% endif %}"></div>
+                                                    <div class="space-y-1">
+                                                        <p class="text-xs text-white leading-normal">{{ notification.message }}</p>
+                                                        <span class="text-[9px] text-on-surface-variant/50 block">{{ notification.created_at|timesince }} ago</span>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        {% endfor %}
+                                    {% else %}
+                                        <div class="p-8 text-center text-on-surface-variant text-xs flex flex-col items-center gap-2">
+                                            <span class="material-symbols-outlined text-3xl opacity-30">mail_lock</span>
+                                            <span>No notifications yet.</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <a href="{% url 'accounts:notifications' %}" class="block text-center py-3 bg-white/2 hover:bg-white/5 text-[9px] font-bold tracking-[0.15em] text-on-surface-variant hover:text-white uppercase transition-colors border-t border-white/5">
+                                    View All Notifications
+                                </a>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'accounts:profile' %}" class="flex items-center gap-3 group">
+                            <div class="w-10 h-10 rounded-full border-2 border-primary/20 group-hover:border-primary overflow-hidden transition-all">
+                                <img src="{{ user.get_profile_picture }}" alt="{{ user.username }}" class="w-full h-full object-cover">
+                            </div>
+                            
+                        </a>
+                        
+                    </div>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="text-on-surface-variant hover:text-white transition-colors font-label text-[10px] font-bold tracking-[0.2em] uppercase">Log In</a>
+                    <a href="{% url 'accounts:signup' %}" class="signature-gradient text-on-primary-container px-6 py-2.5 rounded-lg font-label text-[10px] font-bold tracking-[0.2em] hover:scale-95 transition-all duration-200 uppercase">JOIN NOW</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-24 relative overflow-hidden">
+        <!-- Background Ambient Effects -->
+        <div class="fixed top-0 left-0 w-full h-full pointer-events-none z-0">
+            <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-primary/5 blur-[120px] rounded-full"></div>
+            <div class="absolute bottom-[10%] -right-[5%] w-[40%] h-[60%] bg-tertiary/5 blur-[150px] rounded-full"></div>
+        </div>
+
+        <div class="relative z-10 w-full max-w-[1440px] mx-auto">
+            {% if messages %}
+                <div class="px-12 mb-8">
+                    {% for message in messages %}
+                        <div class="p-4 rounded-xl border {% if message.tags == 'success' %}bg-[#38d6a3]/10 border-[#38d6a3]/20 text-[#38d6a3]{% elif message.tags == 'error' %}bg-error-container/10 border-error-container/20 text-error{% else %}bg-primary/10 border-primary/20 text-primary{% endif %} flex items-center gap-3 animate-fade-in">
+                            <span class="material-symbols-outlined">{% if message.tags == 'success' %}check_circle{% elif message.tags == 'error' %}error{% else %}info{% endif %}</span>
+                            <span class="text-sm font-bold tracking-tight">{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#0b0e14] w-full border-t border-outline-variant/10 mt-24">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-12 px-12 py-16 max-w-[1440px] mx-auto">
+            <div class="md:col-span-1">
+                <span class="text-xl font-bold text-[#e1e2ea] mb-4 block font-headline">EduvisionAI</span>
+                <p class="text-[#e1e2ea]/60 text-sm leading-relaxed max-w-xs">
+                    Illuminating paths for the next generation of digital leaders and creative innovators. Built with AI-forward pedagogy.
+                </p>
+            </div>
+            <div>
+                <h6 class="text-[#ff6b4a] font-headline font-bold text-[10px] tracking-[0.2em] uppercase mb-6 opacity-80">Platform</h6>
+                <ul class="space-y-4">
+                    <li><a class="text-[#e1e2ea]/60 text-xs font-body hover:text-[#ff6b4a] transition-colors" href="{% url 'courses:course_catalog' %}">Browse Pathways</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-xs font-body hover:text-[#ff6b4a] transition-colors" href="#">Success Stories</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-xs font-body hover:text-[#ff6b4a] transition-colors" href="#">Certifications</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-xs font-body hover:text-[#ff6b4a] transition-colors" href="{% url 'courses:admin_login' %}">Admin Access Portal</a></li>
+                </ul>
+            </div>
+            <div>
+                <h6 class="text-[#ff6b4a] font-headline font-bold text-[10px] tracking-[0.2em] uppercase mb-6 opacity-80">Resources</h6>
+                <ul class="space-y-4">
+                    <li><a class="text-[#e1e2ea]/60 text-xs font-body hover:text-[#ff6b4a] transition-colors" href="#">Help Center</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-xs font-body hover:text-[#ff6b4a] transition-colors" href="#">Career Blog</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-xs font-body hover:text-[#ff6b4a] transition-colors" href="#">Newsletter</a></li>
+                </ul>
+            </div>
+            <div>
+                <h6 class="text-[#ff6b4a] font-headline font-bold text-[10px] tracking-[0.2em] uppercase mb-6 opacity-80">Community</h6>
+                <ul class="space-y-4">
+                    <li><a class="text-[#e1e2ea]/60 text-xs font-body hover:text-[#ff6b4a] transition-colors" href="#">Discord</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-xs font-body hover:text-[#ff6b4a] transition-colors" href="#">Terms of Use</a></li>
+                    <li><a class="text-[#e1e2ea]/60 text-xs font-body hover:text-[#ff6b4a] transition-colors" href="#">Privacy Hub</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="px-12 py-8 border-t border-outline-variant/5 text-center">
+            <p class="text-[#e1e2ea]/30 text-[9px] tracking-[0.3em] uppercase font-label">© 2026 EDUVISION AI E-LEARNING SYSTEM. ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+
+    {% endblock full_content %}
+    {% include 'chatbot.html' %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bellBtn = document.getElementById('notification-bell-btn');
+            const dropdownMenu = document.getElementById('notification-dropdown-menu');
+
+            if (bellBtn && dropdownMenu) {
+                bellBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('hidden');
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!dropdownMenu.contains(e.target) && !bellBtn.contains(e.target)) {
+                        dropdownMenu.classList.add('hidden');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

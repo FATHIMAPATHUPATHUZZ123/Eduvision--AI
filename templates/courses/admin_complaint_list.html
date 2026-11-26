@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+
+{% block title %}Support Desk | Eduvision AI Command Center{% endblock %}
+
+{% block extra_head %}
+<style>
+  body > .flex-grow { padding-top: 0 !important; }
+
+  .support-container {
+    background: #0b0e14;
+    min-height: 100vh;
+    color: #e1e2ea;
+  }
+
+  .dash-header {
+    background: #0b0e14;
+    border-bottom: 1px solid rgba(89,65,60,0.15);
+    padding: 64px 32px 48px;
+    margin-top: 64px;
+  }
+
+  .split-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 32px;
+    padding: 40px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 1024px) {
+    .split-layout { grid-template-columns: 1fr; }
+  }
+
+  /* List Side */
+  .ticket-list-panel {
+    background: #151820;
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 280px);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    background: rgba(0,0,0,0.15);
+  }
+
+  .ticket-scroll {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .ticket-item {
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    border-left: 3px solid transparent;
+  }
+  .ticket-item:hover {
+    background: rgba(255,255,255,0.02);
+  }
+  .ticket-item.active {
+    background: rgba(138, 112, 255, 0.08);
+    border-left-color: #8a70ff;
+  }
+
+  .status-pill {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .status-pill.pending { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+  .status-pill.in_progress { background: rgba(59,130,246,0.1); color: #3b82f6; border: 1px solid rgba(59,130,246,0.3); }
+  .status-pill.resolved { background: rgba(56,214,163,0.1); color: #38d6a3; border: 1px solid rgba(56,214,163,0.3); }
+
+  /* Detail Side */
+  .ticket-detail-panel {
+    background: #151820;
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 20px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100vh - 280px);
+  }
+
+  .textarea-remarks {
+    width: 100%;
+    background: #101319;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 16px;
+    color: white;
+    font-size: 14px;
+    outline: none;
+    resize: none;
+    transition: border-color 0.2s;
+  }
+  .textarea-remarks:focus {
+    border-color: #8a70ff;
+  }
+
+  .btn-submit {
+    background: linear-gradient(135deg, #8a70ff, #c084fc);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-submit:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.1);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="support-container">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div style="max-width:1600px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;padding: 0 40px;">
+      <div>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:36px;font-weight:800;color:#e1e2ea;margin:0 0 8px;letter-spacing:-0.02em;">Support Desk</h1>
+        <p style="font-size:14px;color:rgba(225,191,184,0.6);">Resolve student complaints, security concerns, and billing issues.</p>
+      </div>
+      <a href="{% url 'courses:admin_dashboard' %}" style="color:#ffb4a3; font-size:14px; font-weight:700; text-decoration:none; display:flex; align-items:center; gap:8px;">
+        <span class="material-symbols-outlined">arrow_back</span> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div class="split-layout">
+    
+    <!-- Left Side: List of Tickets -->
+    <div class="ticket-list-panel">
+      <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-family:'Outfit',sans-serif; margin:0; font-size:16px;">Inbox</h3>
+        <div style="display:flex; gap:6px;">
+          <a href="?status=all" style="font-size:11px; text-decoration:none; color:{% if active_status == 'all' %}#ffb4a3{% else %}rgba(255,255,255,0.4){% endif %}; font-weight:700;">ALL</a> | 
+          <a href="?status=pending" style="font-size:11px; text-decoration:none; color:{% if active_status == 'pending' %}#ffb4a3{% else %}rgba(255,255,255,0.4){% endif %}; font-weight:700;">NEW</a> | 
+          <a href="?status=resolved" style="font-size:11px; text-decoration:none; color:{% if active_status == 'resolved' %}#ffb4a3{% else %}rgba(255,255,255,0.4){% endif %}; font-weight:700;">RESOLVED</a>
+        </div>
+      </div>
+      
+      <div class="ticket-scroll">
+        {% for ticket in complaints %}
+        <div class="ticket-item {% if forloop.first %}active{% endif %}" onclick="selectTicket(this, {{ ticket.id }})" 
+             data-id="{{ ticket.id }}"
+             data-subject="{{ ticket.subject|escapejs }}"
+             data-student="{{ ticket.student.username|escapejs }}"
+             data-email="{{ ticket.student.email|escapejs }}"
+             data-desc="{{ ticket.description|escapejs }}"
+             data-remarks="{{ ticket.admin_remarks|escapejs }}"
+             data-status="{{ ticket.status }}"
+             data-date="{{ ticket.created_at|date:'M d, Y H:i' }}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+            <div style="font-weight:700; font-size:14px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:200px;">{{ ticket.subject }}</div>
+            <span class="status-pill {{ ticket.status }}">{{ ticket.get_status_display }}</span>
+          </div>
+          <div style="font-size:12px; color:rgba(225,191,184,0.4); display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <span>by {{ ticket.student.username }}</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span>{{ ticket.created_at|timesince }} ago</span>
+              {% if ticket.status != 'resolved' %}
+              <form method="post" action="{% url 'courses:admin_complaint_resolve' ticket.id %}" style="display:inline; margin:0;" onclick="event.stopPropagation();">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="resolved">
+                <input type="hidden" name="admin_remarks" value="Resolved by admin via quick action.">
+                <button type="submit" class="status-pill resolved" style="cursor:pointer; border:1px solid rgba(56,214,163,0.3); font-family:inherit; padding:2px 6px; font-size:9px;">
+                  Resolve
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div style="text-align:center; padding:60px 20px; color:rgba(225,191,184,0.3);">
+          <span class="material-symbols-outlined" style="font-size:40px; opacity:0.2; display:block; margin-bottom:12px;">done_all</span>
+          No support tickets.
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right Side: Ticket Details & Action Panel -->
+    <div class="ticket-detail-panel" id="detailPanel">
+      {% if complaints %}
+        <!-- Dynamically Loaded Ticket Details -->
+        <div style="overflow-y:auto; flex:1; margin-bottom:24px; padding-right:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:20px; margin-bottom:24px;">
+            <div>
+              <h2 id="detSubject" style="font-family:'Outfit',sans-serif; font-size:24px; font-weight:800; margin:0 0 6px;">{{ complaints.0.subject }}</h2>
+              <p style="font-size:13px; color:rgba(225,191,184,0.5); margin:0;">
+                Submitted by <strong id="detStudent" style="color:white;">{{ complaints.0.student.username }}</strong> 
+                (<span id="detEmail">{{ complaints.0.student.email }}</span>) on <span id="detDate">{{ complaints.0.created_at|date:"M d, Y H:i" }}</span>
+              </p>
+            </div>
+            <span id="detStatusBadge" class="status-pill {{ complaints.0.status }}">{{ complaints.0.get_status_display }}</span>
+          </div>
+
+          <div style="background:rgba(0,0,0,0.12); border:1px solid rgba(255,255,255,0.03); border-radius:16px; padding:24px; margin-bottom:32px;">
+            <h4 style="font-size:11px; font-weight:800; color:rgba(225,191,184,0.4); text-transform:uppercase; letter-spacing:0.1em; margin:0 0 12px;">Student Statement</h4>
+            <p id="detDesc" style="font-size:14px; line-height:1.7; color:rgba(225,191,184,0.8); margin:0; white-space:pre-wrap;">{{ complaints.0.description }}</p>
+          </div>
+        </div>
+
+        <!-- Resolution Form -->
+        <form id="resolveForm" method="post" action="{% url 'courses:admin_complaint_resolve' complaints.0.id %}">
+          {% csrf_token %}
+          <div style="margin-bottom:20px;">
+            <label style="display:block; font-size:12px; font-weight:700; color:rgba(225,191,184,0.4); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;">Admin Resolution Remarks</label>
+            <textarea name="admin_remarks" id="detRemarks" class="textarea-remarks" rows="4" placeholder="Write administrative action details or support replies here...">{{ complaints.0.admin_remarks }}</textarea>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:13px; color:rgba(225,191,184,0.5);">Ticket Status:</span>
+              <select name="status" id="detStatusSelect" style="background:#101319; color:white; border:1px solid rgba(255,255,255,0.1); padding:8px 16px; border-radius:8px; font-size:13px;">
+                <option value="pending" {% if complaints.0.status == 'pending' %}selected{% endif %}>Pending Review</option>
+                <option value="in_progress" {% if complaints.0.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="resolved" {% if complaints.0.status == 'resolved' %}selected{% endif %}>Resolved</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button type="submit" id="btnResolveDetail" onclick="document.getElementById('detStatusSelect').value='resolved';" class="btn-submit" style="background: linear-gradient(135deg, #10b981, #059669); {% if complaints.0.status == 'resolved' %}display:none;{% endif %}">
+                <span class="material-symbols-outlined" style="font-size:18px;">check_circle</span> Resolve Ticket
+              </button>
+              <button type="submit" class="btn-submit">
+                <span class="material-symbols-outlined" style="font-size:18px;">gavel</span> Save Action
+              </button>
+            </div>
+          </div>
+        </form>
+      {% else %}
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:rgba(225,191,184,0.2);">
+          <span class="material-symbols-outlined" style="font-size:64px; margin-bottom:16px;">inbox</span>
+          <p style="font-size:16px; font-weight:700; margin:0;">No Active Tickets</p>
+          <p style="font-size:13px; margin-top:4px;">All complaints are cleared.</p>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  function selectTicket(element, id) {
+    // Highlight Active
+    document.querySelectorAll('.ticket-item').forEach(item => item.classList.remove('active'));
+    element.classList.add('active');
+
+    // Retrieve dataset variables
+    const subject = element.getAttribute('data-subject');
+    const student = element.getAttribute('data-student');
+    const email = element.getAttribute('data-email');
+    const desc = element.getAttribute('data-desc');
+    const remarks = element.getAttribute('data-remarks');
+    const status = element.getAttribute('data-status');
+    const date = element.getAttribute('data-date');
+
+    // Update Detail Panel DOM
+    document.getElementById('detSubject').textContent = subject;
+    document.getElementById('detStudent').textContent = student;
+    document.getElementById('detEmail').textContent = email;
+    document.getElementById('detDate').textContent = date;
+    document.getElementById('detDesc').textContent = desc;
+    document.getElementById('detRemarks').value = remarks;
+    document.getElementById('detStatusSelect').value = status;
+
+    // Resolve URL update
+    const form = document.getElementById('resolveForm');
+    form.action = `/courses/admin-panel/complaint/${id}/resolve/`;
+
+    // Badge styling update
+    const badge = document.getElementById('detStatusBadge');
+    badge.className = `status-pill ${status}`;
+    badge.textContent = status === 'pending' ? 'Pending Review' : (status === 'in_progress' ? 'In Progress' : 'Resolved');
+
+    // Update Resolve Button visibility
+    const resolveBtn = document.getElementById('btnResolveDetail');
+    if (resolveBtn) {
+      if (status === 'resolved') {
+        resolveBtn.style.display = 'none';
+      } else {
+        resolveBtn.style.display = 'inline-flex';
+      }
+    }
+  }
+</script>
+{% endblock %}

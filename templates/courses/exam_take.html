@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}Examination: {{ exam.title }} | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+    .exam-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+    
+    .question-card {
+        background: #191c22;
+        border: 1px solid rgba(89,65,60,0.15);
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 32px;
+        transition: all 0.3s ease;
+    }
+    
+    .question-card:hover {
+        border-color: rgba(255,107,74,0.3);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .choice-label {
+        display: flex;
+        align-items: center;
+        padding: 16px 20px;
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 12px;
+        margin-top: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: rgba(255,255,255,0.02);
+    }
+    
+    .choice-label:hover {
+        background: rgba(255,107,74,0.05);
+        border-color: rgba(255,107,74,0.2);
+    }
+    
+    .choice-input {
+        display: none;
+    }
+    
+    .choice-input:checked + .choice-label {
+        background: rgba(255,107,74,0.1);
+        border-color: #ff6b4a;
+        color: #fff;
+    }
+    
+    .choice-radio {
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(225,191,184,0.3);
+        border-radius: 50%;
+        margin-right: 12px;
+        position: relative;
+    }
+    
+    .choice-input:checked + .choice-label .choice-radio {
+        border-color: #ff6b4a;
+    }
+    
+    .choice-input:checked + .choice-label .choice-radio::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 8px;
+        height: 8px;
+        background: #ff6b4a;
+        border-radius: 50%;
+    }
+    
+    .timer-fixed {
+        position: fixed;
+        top: 100px;
+        right: 40px;
+        background: #191c22;
+        border: 1px solid #ff6b4a;
+        padding: 16px 24px;
+        border-radius: 16px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        z-index: 100;
+    }
+    
+    @media (max-width: 1200px) {
+        .timer-fixed {
+            position: relative;
+            top: 0;
+            right: 0;
+            margin-bottom: 32px;
+            display: inline-block;
+        }
+    }
+    
+    .timer-val {
+        font-family: 'Outfit', sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+        color: #ff6b4a;
+        line-height: 1;
+    }
+    
+    .timer-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: rgba(225,191,184,0.5);
+        margin-top: 4px;
+    }
+    
+    .exam-header {
+        text-align: center;
+        margin-bottom: 64px;
+    }
+    
+    .pulse {
+        animation: pulse-animation 2s infinite;
+    }
+    
+    @keyframes pulse-animation {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); opacity: 0.8; }
+        100% { transform: scale(1); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exam-container">
+    
+    <div class="exam-header">
+        <span style="font-size:12px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:#ff6b4a;display:block;margin-bottom:12px;">Active Examination</span>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:42px;font-weight:800;color:#e1e2ea;margin:0 0 16px;letter-spacing:-0.03em;">{{ exam.title }}</h1>
+        <p style="font-size:16px;color:rgba(225,191,184,0.6);max-width:600px;margin:0 auto 16px;">{{ exam.description }}</p>
+        <div style="display:inline-flex;align-items:center;gap:24px;background:#191c22;border:1px solid rgba(89,65,60,0.2);border-radius:12px;padding:12px 24px;font-size:13px;font-weight:700;flex-wrap:wrap;justify-content:center;gap:16px;">
+          <span style="color:rgba(225,191,184,0.6);">Questions: <strong style="color:#e1e2ea;">{{ exam.questions.count }}</strong></span>
+          <span style="color:rgba(89,65,60,0.5);">|</span>
+          <span style="color:rgba(225,191,184,0.6);">Each correct: <strong style="color:#ffb4a3;">+2 marks</strong></span>
+          <span style="color:rgba(89,65,60,0.5);">|</span>
+          <span style="color:rgba(225,191,184,0.6);">Total: <strong style="color:#e1e2ea;">20 marks</strong></span>
+          <span style="color:rgba(89,65,60,0.5);">|</span>
+          <span style="color:rgba(225,191,184,0.6);">Pass mark: <strong style="color:#38d6a3;">10/20</strong></span>
+        </div>
+    </div>
+
+    <div class="timer-fixed" id="timerContainer">
+        <div class="timer-val" id="timeRemaining">--:--</div>
+        <div class="timer-label">Time Remaining</div>
+    </div>
+
+    <form id="examForm" method="post">
+        {% csrf_token %}
+        
+        {% for question in exam.questions.all %}
+        <div class="question-card">
+            <div style="display:flex;gap:16px;margin-bottom:24px;">
+                <span style="font-family:'Outfit';font-size:18px;font-weight:800;color:#ff6b4a;">{{ forloop.counter }}.</span>
+                <h3 style="font-size:18px;font-weight:600;color:#e1e2ea;line-height:1.5;">{{ question.text }}</h3>
+            </div>
+            
+            <div style="display:grid;grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+                {% for choice in question.choices.all %}
+                <div>
+                    <input type="radio" name="question_{{ question.id }}" value="{{ choice.id }}" id="choice_{{ choice.id }}" class="choice-input" required>
+                    <label for="choice_{{ choice.id }}" class="choice-label">
+                        <div class="choice-radio"></div>
+                        <span style="font-size:14px;">{{ choice.text }}</span>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div style="text-align:center;padding-top:40px;">
+            <button type="submit" class="btn-gradient" style="padding:16px 48px;border-radius:12px;font-size:16px;font-weight:800;color:#3d0600;cursor:pointer;border:none;">
+                SUBMIT EXAMINATION
+            </button>
+            <p style="font-size:12px;color:rgba(225,191,184,0.4);margin-top:20px;">Review your answers before finalizing. Once submitted, results are instant.</p>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Timer functionality
+    let totalSeconds = {{ exam.duration_minutes }} * 60;
+    const timeDisplay = document.getElementById('timeRemaining');
+    const timerContainer = document.getElementById('timerContainer');
+    const examForm = document.getElementById('examForm');
+
+    function updateTimer() {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        
+        timeDisplay.innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        
+        if (totalSeconds <= 60) {
+            timerContainer.style.borderColor = '#ff4b4b';
+            timeDisplay.style.color = '#ff4b4b';
+            timeDisplay.classList.add('pulse');
+        }
+        
+        if (totalSeconds <= 0) {
+            clearInterval(timerInterval);
+            alert("Time is up! Your answers will be submitted automatically.");
+            examForm.submit();
+        }
+        
+        totalSeconds--;
+    }
+
+    updateTimer();
+    const timerInterval = setInterval(updateTimer, 1000);
+</script>
+{% endblock %}

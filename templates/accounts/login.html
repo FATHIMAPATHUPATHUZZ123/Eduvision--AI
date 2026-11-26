@@ -1,0 +1,398 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In | Eduvision AI{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Face ID Scanner ── */
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes scan {
+    0%   { top: 18px; opacity: 0; }
+    8%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { top: calc(100% - 18px); opacity: 0; }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 0.25; }
+    50%       { opacity: 1; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-10px); }
+  }
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(255,107,74,0.4); }
+    70%  { box-shadow: 0 0 0 18px rgba(255,107,74,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,107,74,0); }
+  }
+
+  .face-dot { animation: blink 1.6s ease-in-out infinite; }
+  .face-dot:nth-child(2) { animation-delay: 0.25s; }
+  .face-dot:nth-child(3) { animation-delay: 0.5s; }
+  .face-dot:nth-child(4) { animation-delay: 0.75s; }
+  .face-dot:nth-child(5) { animation-delay: 1.0s; }
+
+  .scan-line {
+    position: absolute;
+    left: 18px; right: 18px;
+    height: 2px;
+    background: linear-gradient(to right, transparent, #ff6b4a 40%, #ffb4a3 60%, transparent);
+    border-radius: 2px;
+    animation: scan 2.4s ease-in-out infinite;
+    box-shadow: 0 0 12px rgba(255,107,74,0.7);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .corner {
+    position: absolute;
+    width: 22px; height: 22px;
+    border-color: #ff6b4a;
+    border-style: solid;
+    transition: border-color 0.3s;
+    z-index: 10;
+  }
+  .corner-tl { top:0; left:0;  border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+  .corner-tr { top:0; right:0; border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; }
+  .corner-bl { bottom:0; left:0;  border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
+  .corner-br { bottom:0; right:0; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+  .corner.success { border-color: #38d6a3 !important; }
+  .corner.error { border-color: #ff4b4b !important; }
+
+  /* ── Inputs ── */
+  .login-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 16px;
+    background: #1d2026 !important;
+    border: 1px solid rgba(89,65,60,0.4);
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: #e1e2ea !important;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .login-input:focus {
+    border-color: #ff6b4a;
+    box-shadow: 0 0 0 3px rgba(255,107,74,0.14);
+    background: #222630;
+  }
+
+  .or-divider {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(225,191,184,0.3);
+  }
+  .or-divider::before, .or-divider::after {
+    content:''; flex:1; height:1px;
+    background: rgba(89,65,60,0.25);
+  }
+
+  #backup-form {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.45s ease, opacity 0.3s ease;
+    opacity: 0;
+  }
+  #backup-form.open {
+    max-height: 400px;
+    opacity: 1;
+  }
+
+  #faceid-main-btn.active {
+    animation: pulse-ring 2.5s ease infinite;
+  }
+
+  #webcam-video {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    border-radius: 50%;
+    z-index: 10;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="min-height:calc(100vh - 64px);display:flex;align-items:stretch;">
+
+  <!-- LEFT Illustration (Hidden on mobile) -->
+  <div style="flex:1;display:none;align-items:center;justify-content:center;padding:48px;background:linear-gradient(145deg,#0d1017,#101319);border-right:1px solid rgba(89,65,60,0.12);position:relative;overflow:hidden;" class="lg:!flex">
+    <div style="max-width:420px;text-align:center;">
+       <!-- Illustration SVG remains the same -->
+       <div class="illus-float" style="margin-bottom:28px;">
+        <svg viewBox="0 0 420 380" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;">
+          <circle cx="210" cy="188" r="155" fill="rgba(255,107,74,0.05)" stroke="rgba(255,107,74,0.11)" stroke-width="1.5" stroke-dasharray="8 6"/>
+          <circle cx="210" cy="188" r="110" fill="rgba(255,107,74,0.03)" stroke="rgba(255,107,74,0.07)" stroke-width="1"/>
+          <rect x="88" y="200" width="28" height="58" rx="6" fill="#1d2026" stroke="#ff6b4a" stroke-width="1.5"/>
+          <circle cx="102" cy="188" r="16" fill="#ffb4a3" stroke="#ff6b4a" stroke-width="1.5"/>
+          <rect x="265" y="195" width="60" height="84" rx="30" ry="42" fill="#191c22" stroke="#ff6b4a" stroke-width="1.5"/>
+          <circle cx="265" cy="148" r="20" fill="#c68642" stroke="#ff6b4a" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <h2 style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;color:#e1e2ea;margin:0 0 10px;">
+        Learn without limits.<br><span style="color:#ff6b4a;">Grow without bounds.</span>
+      </h2>
+      <p style="font-size:13px;color:rgba(225,191,184,0.45);">Join 10,000+ professionals mastering AI on Eduvision AI.</p>
+    </div>
+  </div>
+
+  <!-- RIGHT Login Panel -->
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px 32px;background:#101319;">
+    <div style="width:100%;max-width:400px;">
+
+      <!-- Logo -->
+       
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;">
+        <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#ffb4a3,#ff6b4a);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#3d0600;">school</span>
+        </div>
+        <span style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:800;color:#e1e2ea;">Eduvision<span style="color:#ff6b4a;">AI</span></span>
+      </div>
+
+      <h1 style="font-family:'Outfit',sans-serif;font-size:28px;font-weight:800;color:#e1e2ea;margin:0 0 6px;">Log In</h1>
+      <p style="font-size:13px;color:rgba(225,191,184,0.45);margin:0 0 24px;">Enter your username and use Face ID or password.</p>
+
+      <!-- Shared Username Field -->
+      <div style="margin-bottom:20px;">
+        <label for="id_username" style="display:block;font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:rgba(225,191,184,0.45);margin-bottom:7px;">Username</label>
+        <div style="position:relative;">
+          <input type="text" id="shared_username" class="login-input" placeholder="Your username" required>
+        </div>
+      </div>
+
+      <!-- Face ID Button -->
+      <button type="button" id="faceid-trigger-btn" onclick="openFaceScanModal()" 
+              style="width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,#ffb4a3,#ff6b4a);border:none;color:#3d0600;font-size:14px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;">
+        <span class="material-symbols-outlined" style="font-size:20px;">face_retouching_natural</span>
+        Log In with Face ID
+      </button>
+
+      <div class="or-divider" style="margin:0 0 16px;">or</div>
+
+      <!-- Password Section (Collapsible) -->
+      <button onclick="toggleBackup()" style="width:100%;padding:12px;border-radius:10px;background:#1a1d24;border:1px solid rgba(89,65,60,0.3);color:rgba(225,191,184,0.65);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#ff6b4a;">lock</span>
+          Login with Password
+        </span>
+        <span class="material-symbols-outlined" id="backup-chevron">expand_more</span>
+      </button>
+
+      <div id="backup-form">
+        <form method="post" action="{% url 'accounts:login' %}" onsubmit="syncUsername(this)">
+          {% csrf_token %}
+          <input type="hidden" name="username" id="form_username">
+          <div style="margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+              <label for="id_password" style="display:block;font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:rgba(225,191,184,0.45);margin:0;">Password</label>
+              <a href="{% url 'accounts:password_reset' %}" style="font-size:10px;color:#ff6b4a;text-decoration:none;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;">Forgot Password?</a>
+            </div>
+            <input type="password" name="password" id="id_password" class="login-input" placeholder="••••••••" required>
+          </div>
+          <button type="submit" style="width:100%;padding:13px;border-radius:10px;background:linear-gradient(135deg,#ffb4a3,#ff6b4a);border:none;color:#3d0600;font-size:13px;font-weight:800;margin-top:14px;">Sign In →</button>
+        </form>
+      </div>
+
+      <div style="margin-top:20px;padding:13px;background:#1a1d24;border-radius:10px;text-align:center;">
+        <span style="font-size:13px;color:rgba(225,191,184,0.45);">New here? </span>
+        <a href="{% url 'accounts:signup' %}" style="font-size:13px;font-weight:700;color:#ff6b4a;text-decoration:none;">Create account</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Face ID Modal -->
+<div id="face-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(10,13,19,0.9);backdrop-filter:blur(10px);z-index:9999;align-items:center;justify-content:center;flex-direction:column;">
+  <div id="face-modal-content" style="background:#151820;border:1px solid rgba(255,107,74,0.18);border-radius:16px;padding:28px 24px;text-align:center;width:90%;max-width:320px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);">
+    <h3 style="color:#e1e2ea;margin:0 0 20px;font-family:'Outfit',sans-serif;font-size:18px;">Face ID Authentication</h3>
+    <div style="position:relative;width:160px;height:160px;margin:0 auto 18px;">
+      <div class="corner corner-tl" id="c-tl"></div>
+      <div class="corner corner-tr" id="c-tr"></div>
+      <div class="corner corner-bl" id="c-bl"></div>
+      <div class="corner corner-br" id="c-br"></div>
+
+      <!-- Video Feed / Placeholder -->
+      <div style="position:absolute;inset:14px;border-radius:50%;background:#1a1d24;border:1px dashed rgba(89,65,60,0.35);overflow:hidden;display:flex;align-items:center;justify-content:center;">
+        <video id="webcam-video" autoplay playsinline muted style="display:none;"></video>
+        <div id="face-placeholder">
+          <span class="material-symbols-outlined" style="font-size:64px;color:rgba(255,107,74,0.2);">face</span>
+        </div>
+        <canvas id="capture-canvas" style="display:none;" width="320" height="240"></canvas>
+      </div>
+
+      <div class="scan-line" id="scan-line" style="display:none;"></div>
+      
+      <svg style="position:absolute;inset:0;width:100%;height:100%;" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="76" stroke="rgba(255,107,74,0.1)" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <p id="scan-status" style="font-size:12px;font-weight:600;color:rgba(225,191,184,0.55);margin:0 0 16px;">Ready to scan</p>
+
+    <button type="button" id="faceid-main-btn" onclick="startFaceScan()" class="active"
+            style="width:100%;padding:12px;border-radius:10px;background:rgba(255,107,74,0.1);border:1px solid rgba(255,107,74,0.3);color:#ff6b4a;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
+      <span class="material-symbols-outlined" style="font-size:18px;">camera</span>
+      Start Camera & Scan
+    </button>
+    
+    <button type="button" onclick="closeFaceScanModal()" style="width:100%;padding:10px;background:none;border:none;color:rgba(225,191,184,0.45);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;">
+      Cancel
+    </button>
+  </div>
+</div>
+
+<script>
+  function toggleBackup() {
+    const form = document.getElementById('backup-form');
+    const chevron = document.getElementById('backup-chevron');
+    form.classList.toggle('open');
+    chevron.style.transform = form.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+  }
+
+  function syncUsername(form) {
+    document.getElementById('form_username').value = document.getElementById('shared_username').value;
+  }
+
+  let currentStream = null;
+
+  function openFaceScanModal() {
+    const username = document.getElementById('shared_username').value;
+    if (!username) {
+        alert("Please enter your username first.");
+        return;
+    }
+    document.getElementById('face-modal').style.display = 'flex';
+    resetScan();
+  }
+
+  function closeFaceScanModal() {
+    document.getElementById('face-modal').style.display = 'none';
+    if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+        currentStream = null;
+    }
+    resetScan();
+  }
+
+  async function startFaceScan() {
+    const username = document.getElementById('shared_username').value;
+    if (!username) {
+        alert("Please enter your username first.");
+        return;
+    }
+
+    const btn = document.getElementById('faceid-main-btn');
+    const status = document.getElementById('scan-status');
+    const video = document.getElementById('webcam-video');
+    const placeholder = document.getElementById('face-placeholder');
+    const scanLine = document.getElementById('scan-line');
+    const corners = ['c-tl','c-tr','c-bl','c-br'];
+
+    btn.disabled = true;
+    btn.textContent = "Scanning...";
+    status.textContent = "Accessing camera...";
+    
+    try {
+        currentStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = currentStream;
+        video.style.display = 'block';
+        placeholder.style.display = 'none';
+        scanLine.style.display = 'block';
+        try { await video.play(); } catch(e) { console.warn(e); }
+
+        status.textContent = "Adjust your face in the circle...";
+
+        // Wait a bit for the user to position themselves
+        setTimeout(async () => {
+            status.textContent = "Capturing...";
+            
+            const canvas = document.getElementById('capture-canvas');
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = canvas.toDataURL('image/jpeg');
+
+            status.textContent = "Verifying with AI...";
+
+            const response = await fetch("{% url 'accounts:face_login_api' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username: username,
+                    image: imageData
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                status.textContent = "Verified! Redirecting...";
+                status.style.color = "#38d6a3";
+                corners.forEach(id => document.getElementById(id).classList.add('success'));
+                
+                setTimeout(() => {
+                    window.location.href = "{% url 'dashboard' %}";
+                }, 1000);
+            } else {
+                status.textContent = result.message;
+                status.style.color = "#ff4b4b";
+                corners.forEach(id => document.getElementById(id).classList.add('error'));
+                
+                setTimeout(() => {
+                    resetScan();
+                }, 3000);
+            }
+
+            // Stop the camera
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+            
+        }, 2000);
+
+    } catch (err) {
+        console.error(err);
+        status.textContent = "Camera access denied or not found.";
+        resetScan();
+    }
+  }
+
+  function resetScan() {
+    const btn = document.getElementById('faceid-main-btn');
+    const status = document.getElementById('scan-status');
+    const video = document.getElementById('webcam-video');
+    const placeholder = document.getElementById('face-placeholder');
+    const scanLine = document.getElementById('scan-line');
+    const corners = ['c-tl','c-tr','c-bl','c-br'];
+
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">camera</span> Start Camera & Scan';
+    status.textContent = "Ready to scan";
+    status.style.color = "rgba(225,191,184,0.55)";
+    video.style.display = 'none';
+    placeholder.style.display = 'block';
+    scanLine.style.display = 'none';
+    corners.forEach(id => {
+        document.getElementById(id).classList.remove('success');
+        document.getElementById(id).classList.remove('error');
+    });
+  }
+</script>
+{% endblock %}

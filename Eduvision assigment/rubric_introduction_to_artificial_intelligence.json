@@ -1,0 +1,28 @@
+{
+  "questions": [
+    {
+      "question_no": 1,
+      "question": "Explain the difference between Supervised and Unsupervised Learning.",
+      "expected_answer": "Supervised learning uses labeled training data to learn mapping from inputs to outputs (e.g. classification, regression). Unsupervised learning uses unlabeled data to find hidden patterns or structures (e.g. clustering, association).",
+      "max_marks": 20
+    },
+    {
+      "question_no": 2,
+      "question": "What is a neural network and how does it learn?",
+      "expected_answer": "A neural network consists of layers of interconnected nodes (neurons). It learns by adjusting the weights of connections based on training errors using backpropagation and optimization algorithms like gradient descent.",
+      "max_marks": 20
+    },
+    {
+      "question_no": 3,
+      "question": "Explain what overfitting is and how to prevent it.",
+      "expected_answer": "Overfitting is when a model learns the training data too well, including its noise, resulting in poor performance on unseen test data. It can be prevented using regularization, dropout, cross-validation, and gathering more training data.",
+      "max_marks": 20
+    },
+    {
+      "question_no": 4,
+      "question": "Describe the Turing Test and its significance.",
+      "expected_answer": "The Turing Test, proposed by Alan Turing, determines if a machine can exhibit intelligent behavior indistinguishable from a human. A human evaluator asks questions to a machine and another human, and if they cannot tell which is the machine, the machine passes.",
+      "max_marks": 20
+    }
+  ]
+}

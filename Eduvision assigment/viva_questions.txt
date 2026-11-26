@@ -1,0 +1,29 @@
+VIVA QUESTIONS: AI Assignment Evaluation System (Easy Level)
+============================================================
+
+1. Q: What is the main purpose of your project?
+   A: The main purpose is to automate the grading of student theory assignments using AI, focusing on the actual meaning of the answers rather than just looking for specific keywords.
+
+2. Q: What does NLP stand for, and how is it used in your project?
+   A: NLP stands for Natural Language Processing. It is used to help the computer read and understand the English text written by the students in their PDF submissions.
+
+3. Q: Why did you use Machine Learning instead of simple keyword matching?
+   A: Keyword matching fails if a student paraphrases an answer correctly but uses different words. Our Machine Learning model understands the underlying concept, allowing students to use their own words.
+
+4. Q: What is a Vector Embedding?
+   A: It is a technique where the AI converts a sentence of text into a large list of numbers. This allows the computer to process language mathematically.
+
+5. Q: What is the Cosine Similarity Algorithm?
+   A: It is a mathematical formula that compares two vector embeddings to see how similar they are. If the student's answer and the expected answer have a high cosine similarity, it means they mean the same thing.
+
+6. Q: How does your system detect plagiarism?
+   A: It uses a sequence matching algorithm in Python. It compares the student's exact letters and words against the answer key to see if they copy-pasted the text directly.
+
+7. Q: What happens if a student's answer is an 85% exact match to the answer key?
+   A: The system automatically flags it as severe plagiarism, awards 0 marks, and adds a warning message that the submission is under manual review by the admin team.
+
+8. Q: Which Python library did you use to extract text from the student PDFs?
+   A: I used the PyPDF2 library.
+
+9. Q: What is the `rubric.json` file in your project?
+    A: It acts as the "Master Answer Key". It contains the list of 10 questions, the expected correct answers, and the maximum marks the AI should award for each.
